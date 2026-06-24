@@ -1,0 +1,370 @@
+{% extends "base.html" %}
+{% block title %}Home · Pulmonary Disease Research Platform{% endblock %}
+
+{% block content %}
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="eyebrow-tag"><i class="fa-solid fa-flask"></i> Research Platform <span class="dot">·</span> Deep
+          Learning </span>
+        <h1 class="mt-3 mb-3">Neural Architecture Framework for Chest Imaging Analysis</h1>
+        <p class="lead">
+          This platform demonstrates a deep learning–based medical imaging workflow for
+          analyzing chest X-ray patterns using advanced convolutional neural network
+          architectures and optimized training strategies. Four CNN models —
+          <strong class="text-scan">ResNet50</strong>,
+          <strong class="text-scan">DenseNet121</strong>,
+          <strong class="text-scan">VGG19</strong> and
+          <strong class="text-scan">EfficientNetB0</strong> — were trained and evaluated
+          across three optimizers (<strong class="text-flag">Adam</strong>,
+          <strong class="text-flag">AdamW</strong>, <strong class="text-flag">SGD</strong>)
+          on two clinical datasets: Pneumonia and Tuberculosis.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a href="{{ url_for('dashboard') }}" class="btn btn-scan btn-lg px-4" id="hero-dashboard-btn">
+            <i class="fa-solid fa-chart-simple me-2"></i>Explore Dashboard
+          </a>
+          <a href="{{ url_for('prediction') }}" class="btn btn-outline-scan btn-lg px-4" id="hero-prediction-btn">
+            <i class="fa-solid fa-microscope me-2"></i>Run a Prediction
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="viewer-panel d-flex align-items-center justify-content-center">
+          <div class="scanline"></div>
+         <video autoplay loop muted playsinline>
+            <source src="{{ url_for('static', filename='home_page_video/AI_processing_neural_network_layers_202606231608.mp4') }}" type="video/mp4">
+         </video>
+          <span class="tag-float" style="top: 12%; left: 8%;">DATASET · PNEUMONIA</span>
+          <span class="tag-float" style="bottom: 14%; right: 8%;">MODEL · DENSENET121</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS STRIP ============ -->
+<div class="stats-strip">
+  <div class="container">
+    <div class="row g-0 text-center">
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <span class="stat-number">4</span>
+          <span class="stat-label">CNN Architectures</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <span class="stat-number">3</span>
+          <span class="stat-label">Optimizers Tested</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <span class="stat-number">2</span>
+          <span class="stat-label">Clinical Datasets</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <span class="stat-number">24</span>
+          <span class="stat-label">Experimental Trials</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ABOUT DATASETS ============ -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow-tag">01 <span class="dot">·</span> Datasets</span>
+      <h2>Two Clinical Chest X-Ray Datasets</h2>
+      <p class="section-sub">
+        Every model was trained, validated, and evaluated independently on each dataset using
+        a carefully organized directory split — ensuring fair and reproducible benchmarking
+        across all 24 model–optimizer combinations.
+      </p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="info-card h-100">
+          <div class="icon-badge"><i class="fa-solid fa-lungs"></i></div>
+          <h5>Pneumonia Dataset</h5>
+          <p class="mb-3">
+            Chest X-ray images labelled <strong class="text-mist">NORMAL</strong> vs.
+            <strong class="text-mist">PNEUMONIA</strong>. The dataset maintains a balanced
+            1:1 class distribution, making it ideal for initial binary classification benchmarks.
+          </p>
+          <div class="dataset-stat-row">
+            <div class="dstat"><span class="dval">2,000</span><span class="dlabel">Total Images</span></div>
+            <div class="dstat"><span class="dval">70/15/15</span><span class="dlabel">Train/Val/Test Split</span></div>
+            <div class="dstat"><span class="dval">1:1</span><span class="dlabel">Class Ratio</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="info-card h-100">
+          <div class="icon-badge icon-badge-flag"><i class="fa-solid fa-bacterium"></i></div>
+          <h5>Tuberculosis Dataset</h5>
+          <p class="mb-3">
+            Chest X-ray images labelled <strong class="text-mist">Normal</strong> vs.
+            <strong class="text-mist">Tuberculosis</strong>. This dataset presents a real-world
+            class imbalance challenge (5:1 ratio), addressed using computed class weights during
+            training to prevent biased predictions.
+          </p>
+          <div class="dataset-stat-row">
+            <div class="dstat dstat-flag"><span class="dval">4,200</span><span class="dlabel">Total Images</span></div>
+            <div class="dstat dstat-flag"><span class="dval">80/10/10</span><span class="dlabel">Train/Val/Test
+                Split</span></div>
+            <div class="dstat dstat-flag"><span class="dval">5:1</span><span class="dlabel">Class Ratio</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT MODELS ============ -->
+<section class="section"
+  style="background:#0c121a; border-top:1px solid rgba(255,255,255,.06); border-bottom:1px solid rgba(255,255,255,.06);">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow-tag">02 <span class="dot">·</span> CNN Architectures</span>
+      <h2>Four Deep Learning Architectures</h2>
+      <p class="section-sub">
+        Each architecture was initialized with ImageNet pretrained weights and fine-tuned on
+        chest X-ray imagery using a two-stage transfer learning strategy — ensuring fair,
+        reproducible comparison across all models.
+      </p>
+    </div>
+    <div class="row g-4">
+
+      <!-- ResNet50 -->
+      <div class="col-md-6 col-lg-3">
+        <div class="info-card h-100">
+          <div class="icon-badge"><i class="fa-solid fa-layer-group"></i></div>
+          <h5>ResNet50</h5>
+          <p class="mb-2">
+            <strong class="text-scan">What it is:</strong> A 50-layer deep residual convolutional neural network that
+            solves the vanishing gradient problem using skip connections.
+          </p>
+          <p class="mb-2">
+            <strong class="text-scan">How it works:</strong> Skip (shortcut) connections allow gradient signals to
+            bypass stacked layers, enabling stable training at great depth without degradation.
+          </p>
+          <p class="mb-2">
+            <strong class="text-scan">Medical AI usage:</strong> Extracts highly discriminative visual features from
+            chest X-ray textures, consolidation patterns, and opacification regions.
+          </p>
+          <p class="mb-0">
+            <strong class="text-scan">Works best for:</strong> Complex binary classification tasks where deep
+            hierarchical feature learning is required.
+          </p>
+        </div>
+      </div>
+
+      <!-- DenseNet121 -->
+      <div class="col-md-6 col-lg-3">
+        <div class="info-card h-100">
+          <div class="icon-badge"><i class="fa-solid fa-diagram-project"></i></div>
+          <h5>DenseNet121</h5>
+          <p class="mb-2">
+            <strong class="text-scan">What it is:</strong> A densely connected convolutional network where every layer
+            receives feature maps from all preceding layers, promoting extreme feature reuse.
+          </p>
+          <p class="mb-2">
+            <strong class="text-scan">How it works:</strong> Dense connections enable efficient gradient flow during
+            backpropagation while eliminating redundant feature computations across the network.
+          </p>
+          <p class="mb-2">
+            <strong class="text-scan">Medical AI usage:</strong> Particularly effective for detecting subtle lung
+            pathology where overlapping dense structures obscure clear boundaries.
+          </p>
+          <p class="mb-0">
+            <strong class="text-scan">Works best for:</strong> Medical image classification tasks where multi-scale
+            feature relationships are clinically important.
+          </p>
+        </div>
+      </div>
+
+      <!-- VGG19 -->
+      <div class="col-md-6 col-lg-3">
+        <div class="info-card h-100">
+          <div class="icon-badge"><i class="fa-solid fa-cubes-stacked"></i></div>
+          <h5>VGG19</h5>
+          <p class="mb-2">
+            <strong class="text-scan">What it is:</strong> A classical deep convolutional architecture built from
+            stacked 3×3 convolution layers grouped into five deep blocks with periodic max-pooling.
+          </p>
+          <p class="mb-2">
+            <strong class="text-scan">How it works:</strong> Uniform small-kernel stacking progressively enlarges the
+            receptive field, allowing the network to build strong, interpretable hierarchical feature detectors.
+          </p>
+          <p class="mb-2">
+            <strong class="text-scan">Medical AI usage:</strong> Provides high-capacity feature extraction from X-ray
+            data, producing stable baseline results for transfer learning experiments.
+          </p>
+          <p class="mb-0">
+            <strong class="text-scan">Works best for:</strong> Image classification and fine-tuning experiments where
+            interpretability and well-understood feature maps are valued.
+          </p>
+        </div>
+      </div>
+
+      <!-- EfficientNetB0 -->
+      <div class="col-md-6 col-lg-3">
+        <div class="info-card h-100">
+          <div class="icon-badge"><i class="fa-solid fa-bolt"></i></div>
+          <h5>EfficientNetB0</h5>
+          <p class="mb-2">
+            <strong class="text-scan">What it is:</strong> A modern network designed via neural architecture search that
+            scales depth, width, and input resolution using a principled compound coefficient.
+          </p>
+          <p class="mb-2">
+            <strong class="text-scan">How it works:</strong> MBConv (Mobile Inverted Bottleneck) blocks use depthwise
+            separable convolutions, achieving high parameter efficiency with minimal computational overhead.
+          </p>
+          <p class="mb-2">
+            <strong class="text-scan">Medical AI usage:</strong> Delivers competitive classification accuracy on chest
+            X-rays with significantly fewer trainable parameters than VGG19 or ResNet50.
+          </p>
+          <p class="mb-0">
+            <strong class="text-scan">Works best for:</strong> High-performance deployment scenarios requiring reduced
+            computational cost and faster inference time.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT OPTIMIZERS ============ -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow-tag">03 <span class="dot">·</span> Optimizers</span>
+      <h2>Three Weight Optimization Strategies</h2>
+      <p class="section-sub">
+        Each model was independently trained with all three optimizers under identical
+        dataset splits, augmentation pipelines, and callback configurations — enabling
+        direct, unbiased comparisons on the Dashboard.
+      </p>
+    </div>
+    <div class="row g-4">
+
+      <!-- Adam -->
+      <div class="col-md-4">
+        <div class="info-card h-100">
+          <div class="icon-badge"><i class="fa-solid fa-gauge"></i></div>
+          <h5>Adam</h5>
+          <p class="mb-2">
+            <strong class="text-scan">What it is:</strong> Adaptive Moment Estimation — an algorithm that combines
+            first-order momentum (mean) and second-order moment (variance) estimates of gradients to auto-scale each
+            parameter's learning rate.
+          </p>
+          <p class="mb-2">
+            <strong class="text-scan">How it updates weights:</strong> Computes exponentially weighted running averages
+            of both gradient and squared gradient at each step, enabling a smooth, adaptive parameter update trajectory.
+          </p>
+          <p class="mb-2">
+            <strong class="text-scan">Advantages:</strong> Rapid convergence, robust performance across diverse model
+            architectures, and minimal manual learning rate tuning.
+          </p>
+          <p class="mb-0">
+            <strong class="text-scan">Best use cases:</strong> Large CNNs and deep learning medical image classifiers
+            where adaptive learning rate benefits are most pronounced.
+          </p>
+        </div>
+      </div>
+
+      <!-- AdamW -->
+      <div class="col-md-4">
+        <div class="info-card h-100">
+          <div class="icon-badge"><i class="fa-solid fa-scale-balanced"></i></div>
+          <h5>AdamW</h5>
+          <p class="mb-2">
+            <strong class="text-scan">What it is:</strong> A variant of Adam with weight decay decoupled from the
+            adaptive gradient update — correcting a fundamental flaw in standard Adam's L2 regularization
+            implementation.
+          </p>
+          <p class="mb-2">
+            <strong class="text-scan">How it updates weights:</strong> Applies weight decay directly to model parameters
+            at every step, independent of the gradient magnitude, resulting in better regularization behavior.
+          </p>
+          <p class="mb-2">
+            <strong class="text-scan">Advantages:</strong> Improved generalization over Adam, especially in fine-tuning
+            settings; significantly reduces overfitting on small medical imaging datasets.
+          </p>
+          <p class="mb-0">
+            <strong class="text-scan">Best use cases:</strong> Transfer learning and fine-tuning of ImageNet-pretrained
+            models on domain-specific medical datasets.
+          </p>
+        </div>
+      </div>
+
+      <!-- SGD -->
+      <div class="col-md-4">
+        <div class="info-card h-100">
+          <div class="icon-badge"><i class="fa-solid fa-arrow-trend-down"></i></div>
+          <h5>SGD + Momentum</h5>
+          <p class="mb-2">
+            <strong class="text-scan">What it is:</strong> Classic stochastic gradient descent extended with Nesterov
+            momentum — an acceleration technique that looks ahead at the anticipated future position before computing
+            gradients.
+          </p>
+          <p class="mb-2">
+            <strong class="text-scan">How it updates weights:</strong> Accumulates a velocity vector in gradient
+            direction weighted by a momentum factor (0.9), enabling smoother descent trajectories through loss surface
+            minima.
+          </p>
+          <p class="mb-2">
+            <strong class="text-scan">Advantages:</strong> Highly predictable, stable convergence behavior; with proper
+            scheduling, can produce flatter and more generalizable optima than adaptive methods.
+          </p>
+          <p class="mb-0">
+            <strong class="text-scan">Best use cases:</strong> Large datasets and controlled training scenarios where
+            precise gradient-driven convergence is preferred over adaptivity.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ RESEARCH METHODOLOGY CTA ============ -->
+<section class="section research-cta-section">
+  <div class="container">
+    <div class="research-cta-panel">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <div class="eyebrow-tag mb-3"><i class="fa-solid fa-flask-vial me-1"></i>Documentation</div>
+          <h2 class="mb-3">Behind the Development Process</h2>
+          <p class="text-mist mb-0" style="font-size:1.05rem; line-height:1.7;">
+            Understand how our chest X-ray classification models are developed, trained, optimized,
+            and evaluated through a structured workflow designed for medical image analysis.
+          </p>
+        </div>
+        <div class="col-lg-4 text-lg-end text-center">
+          <a href="{{ url_for('research') }}" class="btn btn-scan btn-lg px-5 py-3 research-cta-btn"
+            id="explore-methodology-btn">
+            <i class="fa-solid fa-microscope me-2"></i>Discover the Framework
+          </a>
+          <p class="text-mist mt-3 mb-0" style="font-size:0.82rem;">
+            11 documented sections &mdash; from datasets to evaluation
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

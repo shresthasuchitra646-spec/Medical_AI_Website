@@ -1,0 +1,8 @@
+              precision    recall  f1-score   support
+
+      Normal       0.99      0.99      0.99       350
+Tuberculosis       0.97      0.97      0.97        70
+
+    accuracy                           0.99       420
+   macro avg       0.98      0.98      0.98       420
+weighted avg       0.99      0.99      0.99       420

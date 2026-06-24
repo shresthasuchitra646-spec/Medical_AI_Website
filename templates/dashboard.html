@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Pulmonary Disease Research Platform{% endblock %}
+
+{% block content %}
+<section class="section pb-2">
+  <div class="container">
+    <span class="eyebrow-tag"><i class="fa-solid fa-table-cells"></i> Results Dashboard</span>
+    <h2 class="mt-3 mb-2">Explore the trained model results</h2>
+    <p class="section-sub mb-4">
+      Pick a dataset, model and optimizer below. Everything on this page is read
+      live from your <code>results/</code> folder &mdash; nothing here is hardcoded.
+    </p>
+
+    <!-- ============ CONTROLS ============ -->
+    <div class="control-panel mb-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label for="selDataset">Dataset</label>
+          <select id="selDataset" class="form-select">
+            <option value="" selected disabled>Select dataset&hellip;</option>
+            {% for d in datasets %}<option value="{{ d }}">{{ d | capitalize }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label for="selModel">Model</label>
+          <select id="selModel" class="form-select">
+            <option value="" selected disabled>Select model&hellip;</option>
+            {% for m in models %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label for="selOptimizer">Optimizer</label>
+          <select id="selOptimizer" class="form-select">
+            <option value="" selected disabled>Select optimizer&hellip;</option>
+            {% for o in optimizers %}<option value="{{ o }}">{{ o }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ BEST COMBO BANNER (filled once a dataset is picked) ============ -->
+    <div id="bestComboBanner" class="best-banner mb-4 d-none">
+      <i class="fa-solid fa-trophy"></i>
+      <div>
+        <div class="text-mist" style="font-size:.78rem; letter-spacing:.06em; text-transform:uppercase;">Best performing combination</div>
+        <div id="bestComboText" class="fw-semibold" style="font-size:1.05rem;"></div>
+      </div>
+    </div>
+
+    <!-- ============ EMPTY / LOADING STATES ============ -->
+    <div id="dashEmptyState" class="empty-state">
+      <i class="fa-solid fa-hand-pointer"></i>
+      Select a dataset, model and optimizer above to load results.
+    </div>
+    <div id="dashLoadingState" class="loading-state d-none">
+      <div class="spinner-border text-info" role="status"></div>
+      <p class="mt-3 mb-0">Loading results&hellip;</p>
+    </div>
+    <div id="dashErrorState" class="empty-state d-none">
+      <i class="fa-solid fa-triangle-exclamation text-flag"></i>
+      <p id="dashErrorText" class="mb-0"></p>
+    </div>
+
+    <!-- ============ RESULTS (hidden until data loads) ============ -->
+    <div id="dashResults" class="d-none">
+
+      <!-- Metric cards -->
+      <div class="row g-3 mb-4" id="metricCards">
+        <div class="col-6 col-lg-3">
+          <div class="metric-card">
+            <span class="metric-label">Accuracy</span>
+            <span class="metric-value" id="metricAccuracy">&mdash;</span>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="metric-card">
+            <span class="metric-label">Precision</span>
+            <span class="metric-value" id="metricPrecision">&mdash;</span>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="metric-card">
+            <span class="metric-label">Recall</span>
+            <span class="metric-value" id="metricRecall">&mdash;</span>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="metric-card">
+            <span class="metric-label">F1 Score</span>
+            <span class="metric-value" id="metricF1">&mdash;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Classification report -->
+      <div class="mb-4">
+        <h5 class="mb-3"><i class="fa-solid fa-table me-2 text-scan"></i>Classification Report</h5>
+        <div class="table-responsive control-panel">
+          <table class="table table-dark table-borderless data-table mb-0">
+            <thead>
+              <tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1 Score</th><th>Support</th></tr>
+            </thead>
+            <tbody id="classificationReportBody">
+              <tr><td colspan="5" class="text-mist text-center">No data yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Error analysis (only shown if the file exists) -->
+      <div id="errorAnalysisWrap" class="mb-4 d-none">
+        <h5 class="mb-3"><i class="fa-solid fa-magnifying-glass me-2 text-scan"></i>Error Analysis</h5>
+        <pre id="errorAnalysisText" class="control-panel font-mono" style="white-space:pre-wrap; font-size:0.85rem; color:var(--color-mist);"></pre>
+      </div>
+
+      <!-- Graph / image sections -->
+      <div id="imageSections"></div>
+
+    </div>
+
+    <!-- ============ OPTIMIZER COMPARISON (shown once Dataset + Model are picked) ============ -->
+    <div id="optimizerComparisonWrap" class="mt-5 d-none">
+      <h5 class="mb-3"><i class="fa-solid fa-chart-column me-2 text-scan"></i>Optimizer Comparison</h5>
+      <p class="text-mist" style="font-size:.88rem;">
+        From <code>optimizer_comparison.csv</code> for the selected model — compares Adam, AdamW and SGD directly.
+      </p>
+      <div class="table-responsive control-panel mb-3">
+        <table class="table table-dark table-borderless data-table mb-0" id="optimizerComparisonTable">
+          <thead><tr id="optimizerComparisonHead"></tr></thead>
+          <tbody id="optimizerComparisonBody"></tbody>
+        </table>
+      </div>
+      <div id="optimizerComparisonEmpty" class="empty-state d-none">
+        <i class="fa-solid fa-file-circle-question"></i>
+        No <code>optimizer_comparison.csv</code> found for this model yet.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Template used by JS to build each image section (cloned, not rendered server-side) -->
+<template id="imageSectionTemplate">
+  <div class="mb-4 image-section">
+    <h5 class="mb-3 section-title"></h5>
+    <div class="row g-3 image-grid"></div>
+  </div>
+</template>
+
+<template id="scanFrameTemplate">
+  <div class="col-md-6 col-lg-4">
+    <figure class="scan-frame mb-0">
+      <img loading="lazy">
+      <figcaption></figcaption>
+    </figure>
+  </div>
+</template>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

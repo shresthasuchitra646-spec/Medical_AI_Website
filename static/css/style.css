@@ -1,0 +1,789 @@
+/* ==================================================================
+   AI-Powered Lung Disease Research Platform — Stylesheet
+   ==================================================================
+   Design direction: a quiet "radiology lightbox" reading room —
+   deep charcoal-navy background, a cyan data accent (like a DICOM
+   viewer readout) and an amber accent for flagged / best results.
+   Bootstrap is loaded in dark mode (data-bs-theme="dark" on <html>)
+   so all standard components (navbar, cards, tables, forms) already
+   look right; this file layers the typography, accent colors, and
+   one signature motif — the bracketed "scan-frame" used around every
+   result image and the upload box — on top of that.
+
+   Everything below is plain CSS with comments, so it's safe to tweak
+   without breaking Bootstrap's own classes.
+   ================================================================== */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  --color-void: #0f1620;           /* page background */
+  --color-panel: #16202c;          /* card / panel surface */
+  --color-panel-raised: #1c2a38;   /* hover + input surface */
+  --color-ink: #e8edf2;            /* primary text */
+  --color-mist: #8c9baa;           /* muted text / labels */
+  --color-scan: #3fd6e0;           /* cyan accent — data, links, UI */
+  --color-flag: #f2a93b;           /* amber accent — best result / highlight */
+
+  --font-display: "Space Grotesk", "Segoe UI", sans-serif;
+  --font-body: "Inter", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", monospace;
+}
+
+/* Tell Bootstrap's dark theme to use our palette instead of its defaults */
+[data-bs-theme="dark"] {
+  --bs-body-bg: var(--color-void);
+  --bs-body-color: var(--color-ink);
+  --bs-secondary-color: var(--color-mist);
+  --bs-border-color: rgba(255, 255, 255, 0.09);
+  --bs-link-color: var(--color-scan);
+  --bs-link-hover-color: var(--color-flag);
+  --bs-primary: var(--color-scan);
+  --bs-primary-rgb: 63, 214, 224;
+  --bs-card-bg: var(--color-panel);
+  --bs-tertiary-bg: var(--color-panel-raised);
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-void);
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(63, 214, 224, 0.06), transparent 45%),
+    radial-gradient(circle at 85% 10%, rgba(242, 169, 59, 0.05), transparent 40%);
+}
+
+h1, h2, h3, h4, h5, .navbar-brand, .display-1, .display-2, .display-3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.font-mono { font-family: var(--font-mono); }
+
+/* Tabular figures everywhere a metric / number is shown, so digits align */
+.metric-value, .data-table td, .eyebrow-tag {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+a { transition: color 0.15s ease; }
+
+/* Visible focus ring for keyboard users (kept even with the dark theme) */
+:focus-visible {
+  outline: 2px solid var(--color-scan);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* ---------- 2. "Eyebrow" specimen tags ----------
+   Small mono labels used above headings, e.g. "SPEC-01 · PNEUMONIA".
+   These carry real information here (dataset/model/optimizer identifiers),
+   not decoration. */
+.eyebrow-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-scan);
+  border: 1px solid rgba(63, 214, 224, 0.35);
+  background: rgba(63, 214, 224, 0.08);
+  border-radius: 3px;
+  padding: 0.3rem 0.65rem;
+}
+.eyebrow-tag.flag {
+  color: var(--color-flag);
+  border-color: rgba(242, 169, 59, 0.4);
+  background: rgba(242, 169, 59, 0.1);
+}
+.eyebrow-tag .dot { color: var(--color-mist); }
+
+/* ---------- 3. Navbar ---------- */
+.custom-navbar {
+  background: rgba(15, 22, 32, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.custom-navbar .navbar-brand {
+  font-weight: 600;
+  color: var(--color-ink);
+  font-size: 1.15rem;
+}
+.custom-navbar .navbar-brand i { color: var(--color-scan); }
+.custom-navbar .nav-link {
+  color: var(--color-mist);
+  font-weight: 500;
+  padding: 0.5rem 1rem !important;
+  position: relative;
+}
+.custom-navbar .nav-link:hover { color: var(--color-ink); }
+.custom-navbar .nav-link.active { color: var(--color-scan); }
+.custom-navbar .nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 1rem; right: 1rem; bottom: 0.1rem;
+  height: 2px;
+  background: var(--color-scan);
+  border-radius: 2px;
+}
+
+/* ---------- 4. Buttons ---------- */
+.btn-scan {
+  background: var(--color-scan);
+  border: 1px solid var(--color-scan);
+  color: #06181b;
+  font-weight: 600;
+}
+.btn-scan:hover { background: #6ce4ec; border-color: #6ce4ec; color: #06181b; }
+
+.btn-outline-scan {
+  background: transparent;
+  border: 1px solid rgba(63, 214, 224, 0.5);
+  color: var(--color-scan);
+  font-weight: 600;
+}
+.btn-outline-scan:hover { background: rgba(63, 214, 224, 0.1); color: var(--color-scan); border-color: var(--color-scan); }
+
+.btn-flag {
+  background: var(--color-flag);
+  border: 1px solid var(--color-flag);
+  color: #1a1102;
+  font-weight: 600;
+}
+.btn-flag:hover { background: #f6bd64; border-color: #f6bd64; color: #1a1102; }
+
+/* ---------- 5. The "scan-frame" signature motif ----------
+   Corner brackets like a radiology viewer / camera viewfinder.
+   Wrap any image or panel in <div class="scan-frame">...</div>. */
+.scan-frame {
+  position: relative;
+  padding: 14px;
+  background: var(--color-panel);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 8px;
+}
+.scan-frame::before, .scan-frame::after,
+.scan-frame .corner-tl, .scan-frame .corner-br {
+  content: "";
+  position: absolute;
+  width: 18px; height: 18px;
+  pointer-events: none;
+}
+.scan-frame::before { /* top-left bracket */
+  top: -1px; left: -1px;
+  border-top: 2px solid var(--color-scan);
+  border-left: 2px solid var(--color-scan);
+  border-radius: 4px 0 0 0;
+}
+.scan-frame::after { /* bottom-right bracket */
+  bottom: -1px; right: -1px;
+  border-bottom: 2px solid var(--color-scan);
+  border-right: 2px solid var(--color-scan);
+  border-radius: 0 0 4px 0;
+}
+.scan-frame img, .scan-frame .frame-content {
+  width: 100%;
+  border-radius: 4px;
+  display: block;
+}
+.scan-frame figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--color-mist);
+  text-align: center;
+}
+
+/* ---------- 6. Hero (Home page) ---------- */
+.hero {
+  padding: 5.5rem 0 4rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.hero h1 { font-size: clamp(2.1rem, 4vw, 3.1rem); line-height: 1.12; }
+.hero .lead { color: var(--color-mist); font-size: 1.1rem; }
+
+/* Decorative illustrative X-ray-viewer panel (pure CSS/SVG, not a real scan) */
+.viewer-panel {
+  aspect-ratio: 4 / 5;
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, rgba(63, 214, 224, 0.05), transparent 60%),
+    var(--color-panel);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+.viewer-panel .scanline {
+  position: absolute;
+  left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-scan), transparent);
+  opacity: 0.65;
+  animation: sweep 4.5s ease-in-out infinite;
+}
+@keyframes sweep {
+  0%, 100% { top: 8%; }
+  50% { top: 88%; }
+}
+.viewer-panel .tag-float {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-ink);
+  background: rgba(15, 22, 32, 0.85);
+  border: 1px solid rgba(63, 214, 224, 0.4);
+  border-radius: 4px;
+  padding: 0.3rem 0.55rem;
+  backdrop-filter: blur(2px);
+}
+.viewer-panel svg { width: 60%; opacity: 0.9; }
+.viewer-panel .lung-image {
+  max-width: 85%;
+  max-height: 85%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.85;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 15px rgba(63, 214, 224, 0.2)) contrast(1.1) brightness(0.95);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  border-radius: 6px;
+}
+.viewer-panel .lung-image:hover {
+  opacity: 0.95;
+  transform: scale(1.02);
+}
+
+/* ---------- 7. Cards (models / optimizers / datasets) ---------- */
+.info-card {
+  background: var(--color-panel);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 1.6rem;
+  height: 100%;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.info-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(63, 214, 224, 0.4);
+}
+.info-card .icon-badge {
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+  background: rgba(63, 214, 224, 0.12);
+  color: var(--color-scan);
+  font-size: 1.1rem;
+  margin-bottom: 0.9rem;
+}
+.info-card h5 { color: var(--color-ink); }
+.info-card p { color: var(--color-mist); font-size: 0.92rem; margin-bottom: 0; }
+
+/* ---------- 8. Section spacing + eyebrow header pattern ---------- */
+.section { padding: 4rem 0; }
+.section-header { margin-bottom: 2.2rem; }
+.section-header h2 { margin-top: 0.6rem; }
+.section-header p.section-sub { color: var(--color-mist); max-width: 640px; }
+
+/* ---------- 9. Dashboard controls ---------- */
+.control-panel {
+  background: var(--color-panel);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 1.4rem 1.4rem 1rem;
+}
+.control-panel label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-mist);
+  margin-bottom: 0.4rem;
+}
+.form-select, .form-control {
+  background-color: var(--color-panel-raised);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--color-ink);
+}
+.form-select:focus, .form-control:focus {
+  background-color: var(--color-panel-raised);
+  color: var(--color-ink);
+  border-color: var(--color-scan);
+  box-shadow: 0 0 0 0.2rem rgba(63, 214, 224, 0.18);
+}
+
+.best-banner {
+  border: 1px solid rgba(242, 169, 59, 0.4);
+  background: rgba(242, 169, 59, 0.08);
+  border-radius: 10px;
+  padding: 1.1rem 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.best-banner i { color: var(--color-flag); font-size: 1.4rem; }
+
+.metric-card {
+  background: var(--color-panel);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 1.2rem;
+  text-align: center;
+}
+.metric-card .metric-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-mist);
+}
+.metric-card .metric-value {
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--color-scan);
+  display: block;
+  margin-top: 0.3rem;
+}
+
+.data-table thead th {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-mist);
+  border-bottom-width: 1px;
+}
+.data-table td, .data-table th { vertical-align: middle; }
+.data-table tr.row-accuracy td { color: var(--color-flag); font-weight: 600; }
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--color-mist);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+}
+.empty-state i { font-size: 2rem; color: var(--color-scan); margin-bottom: 0.8rem; display: block; }
+
+.loading-state { text-align: center; padding: 2.5rem 1rem; color: var(--color-mist); }
+
+/* ---------- 10. Prediction page ---------- */
+.upload-zone {
+  border: 1px dashed rgba(63, 214, 224, 0.4);
+  border-radius: 10px;
+  padding: 2.4rem 1.2rem;
+  text-align: center;
+  background: var(--color-panel);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: var(--color-scan);
+  background: var(--color-panel-raised);
+}
+.upload-zone i { font-size: 2rem; color: var(--color-scan); margin-bottom: 0.6rem; display: block; }
+
+.result-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  background: rgba(63, 214, 224, 0.12);
+  color: var(--color-scan);
+  border: 1px solid rgba(63, 214, 224, 0.35);
+}
+.result-pill.is-positive {
+  background: rgba(242, 169, 59, 0.12);
+  color: var(--color-flag);
+  border-color: rgba(242, 169, 59, 0.4);
+}
+
+.confidence-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.confidence-bar .fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-scan), var(--color-flag));
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+/* ---------- 11. Footer ---------- */
+.footer {
+  background: #0b1119;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.footer h5 { color: var(--color-ink); font-size: 1rem; }
+.footer-text { color: var(--color-mist); font-size: 0.88rem; line-height: 1.6; }
+.team-member { font-size: 0.88rem; color: var(--color-mist); line-height: 1.5; }
+.team-member strong { color: var(--color-ink); display: block; margin-bottom: 0.3rem; }
+.placeholder-text { color: var(--color-scan); }
+.footer-divider { border-color: rgba(255, 255, 255, 0.08); margin: 2rem 0 1.2rem; }
+.footer-bottom { color: var(--color-mist); font-size: 0.8rem; }
+
+/* ---------- 12. Small helpers ---------- */
+.text-mist { color: var(--color-mist) !important; }
+.text-scan { color: var(--color-scan) !important; }
+.text-flag { color: var(--color-flag) !important; }
+
+
+/* ---------- 13. Research Methodology Page Styles ---------- */
+.research-header {
+  padding: 4rem 0 3rem;
+  background: radial-gradient(circle at 50% 50%, rgba(63, 214, 224, 0.08), transparent 60%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  margin-bottom: 3rem;
+}
+
+.glass-panel {
+  background: rgba(22, 32, 44, 0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-panel:hover {
+  border-color: rgba(63, 214, 224, 0.3);
+  box-shadow: 0 8px 30px rgba(63, 214, 224, 0.05);
+  transform: translateY(-2px);
+}
+
+.glass-panel.flagged:hover {
+  border-color: rgba(242, 169, 59, 0.35);
+  box-shadow: 0 8px 30px rgba(242, 169, 59, 0.05);
+}
+
+/* Pipeline styles */
+.pipeline-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 2rem 0;
+}
+
+.pipeline-step {
+  background: var(--color-panel-raised);
+  border: 1px solid rgba(63, 214, 224, 0.20);
+  border-radius: 6px;
+  padding: 0.85rem 1.2rem;
+  text-align: center;
+  min-width: 130px;
+  flex: 1;
+  max-width: 180px;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.pipeline-step:hover {
+  background: rgba(63, 214, 224, 0.12);
+  border-color: var(--color-scan);
+  box-shadow: 0 0 15px rgba(63, 214, 224, 0.15);
+}
+
+.pipeline-arrow {
+  font-size: 1.25rem;
+  color: var(--color-scan);
+  animation: pulse-arrow-x 2s infinite ease-in-out;
+}
+
+@keyframes pulse-arrow-x {
+  0%, 100% { opacity: 0.5; transform: translateX(0); }
+  50% { opacity: 1; transform: translateX(3px); }
+}
+
+@media (max-width: 768px) {
+  .pipeline-container {
+    flex-direction: column;
+    align-items: center;
+  }
+  .pipeline-step {
+    width: 100%;
+    max-width: 280px;
+  }
+  .pipeline-arrow {
+    transform: rotate(90deg);
+    animation: pulse-arrow-y 2s infinite ease-in-out;
+  }
+}
+
+@keyframes pulse-arrow-y {
+  0%, 100% { opacity: 0.5; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(3px); }
+}
+
+/* Architecture comparison cards */
+.arch-card {
+  height: 100%;
+}
+.arch-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.arch-metric {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--color-scan);
+}
+
+/* Pre block formatting */
+.code-window {
+  background: #0a0f15;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.code-window-header {
+  background: #111822;
+  padding: 0.5rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.code-window-dots {
+  display: flex;
+  gap: 6px;
+}
+.code-window-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  background: #ff5f56;
+}
+.code-window-dot:nth-child(2) { background: #ffbd2e; }
+.code-window-dot:nth-child(3) { background: #27c93f; }
+
+.code-window pre {
+  margin: 0;
+  padding: 1.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: #c9d1d9;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+
+/* ================================================================
+   14. Home Page Improvements – Stats Strip
+   ================================================================ */
+.stats-strip {
+  background: #0c121a;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 0;
+}
+.stat-item {
+  padding: 1.5rem 1rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+.stat-item:last-child { border-right: none; }
+.stat-number {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: var(--color-scan);
+  line-height: 1;
+}
+.stat-label {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-mist);
+  margin-top: 0.3rem;
+}
+@media (max-width: 575px) {
+  .stat-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
+}
+
+/* ================================================================
+   15. Home Page – Dataset Stat Rows
+   ================================================================ */
+.dataset-stat-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.dstat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.dval {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--color-scan);
+  line-height: 1.1;
+}
+.dstat-flag .dval { color: var(--color-flag); }
+.dlabel {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-mist);
+  margin-top: 0.15rem;
+}
+.icon-badge-flag {
+  background: rgba(242, 169, 59, 0.12);
+  color: var(--color-flag);
+}
+
+/* ================================================================
+   16. Home Page – AI Pipeline (Vertical)
+   ================================================================ */
+.pipeline-home-container {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.phome-step {
+  background: var(--color-panel);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 10px;
+  padding: 1.2rem 1.5rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.phome-step:hover {
+  border-color: rgba(63,214,224,0.35);
+  transform: translateX(4px);
+}
+.phome-step-final { border-color: rgba(63,214,224,0.3); }
+.phome-icon {
+  flex-shrink: 0;
+  width: 42px; height: 42px;
+  border-radius: 8px;
+  background: rgba(63,214,224,0.1);
+  color: var(--color-scan);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+}
+.phome-icon-final { background: rgba(63,214,224,0.2); }
+.phome-step strong { display: block; color: var(--color-ink); margin-bottom: 0.2rem; font-size: 0.98rem; }
+.phome-step p { margin: 0; font-size: 0.86rem; color: var(--color-mist); line-height: 1.45; }
+.phome-arrow {
+  text-align: center;
+  color: var(--color-scan);
+  opacity: 0.55;
+  padding: 0.35rem 0;
+  font-size: 0.85rem;
+  animation: bounce-down 2s infinite ease-in-out;
+}
+@keyframes bounce-down {
+  0%, 100% { transform: translateY(0); opacity: 0.55; }
+  50% { transform: translateY(3px); opacity: 0.9; }
+}
+
+/* ================================================================
+   17. Home Page – Research Methodology CTA Section
+   ================================================================ */
+.research-cta-section { padding: 4.5rem 0; }
+.research-cta-panel {
+  background: linear-gradient(
+    135deg,
+    rgba(63, 214, 224, 0.06) 0%,
+    rgba(22, 32, 44, 0.9) 40%,
+    rgba(242, 169, 59, 0.04) 100%
+  );
+  border: 1px solid rgba(63, 214, 224, 0.2);
+  border-radius: 14px;
+  padding: 3rem 3rem;
+  position: relative;
+  overflow: hidden;
+}
+.research-cta-panel::before {
+  content: "";
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(63,214,224,0.08), transparent 70%);
+  pointer-events: none;
+}
+.research-cta-panel h2 { font-size: clamp(1.4rem, 2.5vw, 2rem); line-height: 1.2; }
+.research-cta-btn {
+  white-space: nowrap;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.research-cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(63, 214, 224, 0.22);
+}
+@media (max-width: 992px) {
+  .research-cta-panel { padding: 2rem 1.5rem; }
+}
+
+/* ================================================================
+   18. Footer – Feedback & Collaboration Callout
+   ================================================================ */
+.footer-feedback-card {
+  max-width: 680px;
+  margin: 2rem auto 0.5rem;
+  padding: 1.6rem 2rem;
+  text-align: center;
+  border-radius: 12px;
+  background: linear-gradient(
+    135deg,
+    rgba(63, 214, 224, 0.05) 0%,
+    rgba(22, 32, 44, 0.85) 50%,
+    rgba(63, 214, 224, 0.03) 100%
+  );
+  border: 1px solid rgba(63, 214, 224, 0.18);
+  box-shadow:
+    0 0 20px rgba(63, 214, 224, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.footer-feedback-card:hover {
+  border-color: rgba(63, 214, 224, 0.32);
+  box-shadow:
+    0 0 28px rgba(63, 214, 224, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.footer-feedback-heading {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-scan);
+  margin-bottom: 0.65rem;
+}
+
+.footer-feedback-text {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  letter-spacing: 0.02em;
+  color: var(--color-mist);
+  margin-bottom: 0;
+}
+
+@media (max-width: 576px) {
+  .footer-feedback-card {
+    padding: 1.2rem 1.25rem;
+    margin: 1.5rem 0.5rem 0.5rem;
+  }
+  .footer-feedback-heading { font-size: 0.85rem; }
+  .footer-feedback-text { font-size: 0.82rem; }
+}

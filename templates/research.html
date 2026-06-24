@@ -1,0 +1,919 @@
+{% extends "base.html" %}
+
+{% block title %}Research Methodology - Pulmonary Disease Research Platform{% endblock %}
+
+{% block content %}
+<!-- ============ RESEARCH HEADER ============ -->
+<div class="research-header">
+  <div class="container text-center">
+    <div class="eyebrow-tag mb-2">MODEL ANALYSIS & WORKFLOW</div>
+    <h1 class="display-5 font-display mb-3">Architecture Design & Optimization Insights</h1>
+    <p class="lead text-mist mx-auto" style="max-width: 800px;">
+      A comprehensive breakdown of the data pipelines, model architectures, transfer learning strategies, and
+      optimization methodologies behind our chest X-ray deep learning classification models.
+    </p>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div class="row g-4">
+    <!-- Left Navigation Sidebar for Desktop -->
+    <div class="col-lg-3 d-none d-lg-block">
+      <div class="sticky-top" style="top: 100px; z-index: 10;">
+        <h5 class="mb-3 text-scan font-display"><i class="fa-solid fa-compass me-2"></i>Navigation</h5>
+        <div class="list-group list-group-flush glass-panel p-2">
+          <a href="#overview" class="list-group-item list-group-item-action bg-transparent border-0 py-2"><i
+              class="fa-solid fa-chart-line me-2 text-scan"></i>Project Overview</a>
+          <a href="#datasets" class="list-group-item list-group-item-action bg-transparent border-0 py-2"><i
+              class="fa-solid fa-database me-2 text-scan"></i>Dataset Information</a>
+          <a href="#pipeline" class="list-group-item list-group-item-action bg-transparent border-0 py-2"><i
+              class="fa-solid fa-arrows-spin me-2 text-scan"></i>Data Pipeline</a>
+          <a href="#transfer-learning" class="list-group-item list-group-item-action bg-transparent border-0 py-2"><i
+              class="fa-solid fa-share-nodes me-2 text-scan"></i>Transfer Learning</a>
+          <a href="#architectures" class="list-group-item list-group-item-action bg-transparent border-0 py-2"><i
+              class="fa-solid fa-network-wired me-2 text-scan"></i>Model Architectures</a>
+          <a href="#fine-tuning" class="list-group-item list-group-item-action bg-transparent border-0 py-2"><i
+              class="fa-solid fa-sliders me-2 text-scan"></i>Fine-Tuning Strategy</a>
+          <a href="#optimization" class="list-group-item list-group-item-action bg-transparent border-0 py-2"><i
+              class="fa-solid fa-gauge-high me-2 text-scan"></i>Optimization Strategy</a>
+          <a href="#callbacks" class="list-group-item list-group-item-action bg-transparent border-0 py-2"><i
+              class="fa-solid fa-clock me-2 text-scan"></i>Training Improvements</a>
+          <a href="#metrics" class="list-group-item list-group-item-action bg-transparent border-0 py-2"><i
+              class="fa-solid fa-square-poll-vertical me-2 text-scan"></i>Evaluation Metrics</a>
+          <a href="#stack" class="list-group-item list-group-item-action bg-transparent border-0 py-2"><i
+              class="fa-solid fa-layer-group me-2 text-scan"></i>Technology Stack</a>
+          <a href="#workflow" class="list-group-item list-group-item-action bg-transparent border-0 py-2"><i
+              class="fa-solid fa-diagram-project me-2 text-scan"></i>Full Research Workflow</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="col-lg-9">
+
+      <!-- 1. PROJECT OVERVIEW -->
+      <section id="overview" class="mb-5 scroll-margin">
+        <div class="glass-panel p-4">
+          <div class="eyebrow-tag mb-2">SECTION 01</div>
+          <h2 class="font-display mb-3"><i class="fa-solid fa-circle-info me-2 text-scan"></i>Project Overview</h2>
+          <p>
+            The clinical efficacy of medical AI systems depends on their reliability, accuracy, and explainability. This
+            platform represents a rigorous comparative study designed to evaluate and compare <strong>four
+              state-of-the-art Convolutional Neural Network (CNN) architectures</strong> (ResNet50, DenseNet121, VGG19,
+            and EfficientNetB0) across <strong>three optimizers</strong> (Adam, AdamW, and SGD) and <strong>two clinical
+              chest X-ray datasets</strong> (Pneumonia and Tuberculosis).
+          </p>
+          <p>
+            By evaluating 24 unique combination trials, our research aims to identify the optimal configuration for
+            automated clinical screening, analyzing not only simple metrics like accuracy but also complex diagnostics
+            including Area Under the ROC Curve (AUC), False Negative Rates, and visual diagnostic activations via
+            Gradient-Weighted Class Activation Mapping (Grad-CAM).
+          </p>
+        </div>
+      </section>
+
+      <!-- 2. DATASET INFORMATION -->
+      <section id="datasets" class="mb-5 scroll-margin">
+        <div class="glass-panel p-4">
+          <div class="eyebrow-tag mb-2">SECTION 02</div>
+          <h2 class="font-display mb-3"><i class="fa-solid fa-database me-2 text-scan"></i>Dataset Information</h2>
+          <p>
+            Our training pipeline utilizes actual chest X-ray imagery. Below are the precise statistics, source
+            contexts, and distributions extracted directly from the notebook training configurations:
+          </p>
+
+          <div class="row g-4 mt-2">
+            <!-- Pneumonia Dataset Card -->
+            <div class="col-md-6">
+              <div class="card h-100 bg-transparent border-secondary-subtle">
+                <div class="card-header bg-transparent border-bottom-0 py-3">
+                  <span class="eyebrow-tag mb-2">Dataset A</span>
+                  <h4 class="card-title font-display text-scan mb-0">Pneumonia Dataset</h4>
+                </div>
+                <div class="card-body">
+                  <p class="text-mist">
+                    <strong>Source Context:</strong> Kaggle Pediatric Pneumonia Chest X-Ray dataset 
+                    (<a href="https://www.kaggle.com/datasets/andrewmvd/pediatric-pneumonia-chest-xray" 
+                    target="_blank" class="text-scan">Kaggle Source</a>) 
+                    organized into NORMAL and PNEUMONIA classes.
+                    For this project, a curated subset of 2,000 images was selected from the original dataset
+                    using a dedicated dataset preparation and truncation workflow to create a controlled
+                    experimental setup for model training and evaluation.
+                  </p>
+                  <table class="table table-sm table-borderless text-mist mt-3">
+                    <tbody>
+                      <tr>
+                        <td><strong>Total Images:</strong></td>
+                        <td class="font-mono text-white text-end">2,000</td>
+                      </tr>
+                      <tr>
+                        <td><strong>NORMAL Images:</strong></td>
+                        <td class="font-mono text-white text-end">1,000 (50%)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>PNEUMONIA Images:</strong></td>
+                        <td class="font-mono text-white text-end">1,000 (50%)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Class Balance:</strong></td>
+                        <td class="font-mono text-white text-end text-success">Perfect (1:1 Ratio)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Training Set (70%):</strong></td>
+                        <td class="font-mono text-white text-end">1,400 (700 / 700)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Validation Set (15%):</strong></td>
+                        <td class="font-mono text-white text-end">300 (150 / 150)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Testing Set (15%):</strong></td>
+                        <td class="font-mono text-white text-end">300 (150 / 150)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="alert alert-info py-2 font-mono"
+                    style="font-size:0.8rem; background: rgba(63, 214, 224, 0.05); border-color: rgba(63, 214, 224, 0.15);">
+                    <i class="fa-solid fa-circle-exclamation me-1"></i> Class weights: Balanced {0: 1.0, 1: 1.0}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tuberculosis Dataset Card -->
+            <div class="col-md-6">
+              <div class="card h-100 bg-transparent border-secondary-subtle">
+                <div class="card-header bg-transparent border-bottom-0 py-3">
+                  <span class="eyebrow-tag flagged mb-2">Dataset B</span>
+                  <h4 class="card-title font-display text-flag mb-0">Tuberculosis Dataset</h4>
+                </div>
+                <div class="card-body">
+                  <p class="text-mist">
+                    <strong>Source Context:</strong> Kaggle Tuberculosis Chest X-Ray Database 
+                    (<a href="https://www.kaggle.com/datasets/tawsifurrahman/tuberculosis-tb-chest-xray-dataset" 
+                    target="_blank" class="text-scan">Kaggle Source</a>) 
+                    containing chest X-ray images categorized into NORMAL and TUBERCULOSIS classes.
+                    The original dataset was used for this project after preprocessing and dataset organization
+                    according to the training pipeline.
+                  </p>
+                  <table class="table table-sm table-borderless text-mist mt-3">
+                    <tbody>
+                      <tr>
+                        <td><strong>Total Images:</strong></td>
+                        <td class="font-mono text-white text-end">4,200</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Normal Images:</strong></td>
+                        <td class="font-mono text-white text-end">3,500 (83.3%)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Tuberculosis Images:</strong></td>
+                        <td class="font-mono text-white text-end">700 (16.7%)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Class Balance:</strong></td>
+                        <td class="font-mono text-white text-end text-warning">Imbalanced (5:1 Ratio)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Training Set (80%):</strong></td>
+                        <td class="font-mono text-white text-end">3,360 (2,800 / 560)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Validation Set (10%):</strong></td>
+                        <td class="font-mono text-white text-end">420 (350 / 70)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Testing Set (10%):</strong></td>
+                        <td class="font-mono text-white text-end">420 (350 / 70)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="alert alert-warning py-2 font-mono"
+                    style="font-size:0.8rem; background: rgba(242, 169, 59, 0.05); border-color: rgba(242, 169, 59, 0.15);">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> Class weights used: {0: 0.6, 1: 3.0} to scale
+                    loss.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. DATA PREPARATION PIPELINE -->
+      <section id="pipeline" class="mb-5 scroll-margin">
+        <div class="glass-panel p-4">
+          <div class="eyebrow-tag mb-2">SECTION 03</div>
+          <h2 class="font-display mb-3"><i class="fa-solid fa-arrows-spin me-2 text-scan"></i>Data Preparation Pipeline
+          </h2>
+          <p>
+            To format chest radiographs for convolutional networks, we applied a strict preparation pipeline to
+            stabilize training gradients and prevent overfitting.
+          </p>
+
+          <h5 class="text-scan font-display mb-3">Visual Pipeline</h5>
+          <div class="pipeline-container">
+            <div class="pipeline-step">
+              <i class="fa-solid fa-images d-block mb-2 text-scan"></i>
+              Original Dataset
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-angle-right"></i></div>
+            <div class="pipeline-step">
+              <i class="fa-solid fa-broom d-block mb-2 text-scan"></i>
+              Data Cleaning
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-angle-right"></i></div>
+            <div class="pipeline-step">
+              <i class="fa-solid fa-scissors d-block mb-2 text-scan"></i>
+              Train/Val/Test Split
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-angle-right"></i></div>
+            <div class="pipeline-step">
+              <i class="fa-solid fa-maximize d-block mb-2 text-scan"></i>
+              Preprocessing
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-angle-right"></i></div>
+            <div class="pipeline-step">
+              <i class="fa-solid fa-crop-simple d-block mb-2 text-scan"></i>
+              Augmentation
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-angle-right"></i></div>
+            <div class="pipeline-step">
+              <i class="fa-solid fa-brain d-block mb-2 text-scan"></i>
+              Model Training
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-angle-right"></i></div>
+            <div class="pipeline-step">
+              <i class="fa-solid fa-square-check d-block mb-2 text-scan"></i>
+              Evaluation
+            </div>
+          </div>
+
+          <h5 class="text-scan font-display mt-4 mb-3">Data Preprocessing & Normalization</h5>
+          <p>
+            All networks processed input chest radiographs resized to dimensions of
+            <strong><code>224 &times; 224 &times; 3</code></strong> (RGB color format). Preprocessing is done using
+            model-specific pipeline scaling, ensuring inputs exactly align with ImageNet training statistics:
+          </p>
+          <ul>
+            <li><strong>ResNet50 & VGG19:</strong> Conversion of RGB images to BGR format, followed by zero-centering
+              with respect to the ImageNet channel means (no scaling).</li>
+            <li><strong>DenseNet121:</strong> Scales pixel values between <code>[0, 1]</code> by dividing by 255.0.</li>
+            <li><strong>EfficientNetB0:</strong> Standardizes input channels directly inside the model's architecture
+              layers, handling pixel scaling dynamically from initial <code>[0, 255]</code> states.</li>
+          </ul>
+
+          <h5 class="text-scan font-display mt-4 mb-2">Real-Time Data Augmentation</h5>
+          <p>
+            Medical datasets are typically limited, which presents overfitting challenges. The models utilize
+            TensorFlow's <code>ImageDataGenerator</code> to execute real-time image augmentations during training:
+          </p>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="p-3 bg-dark rounded border border-secondary-subtle">
+                <strong class="text-white">Pneumonia Augmentation:</strong>
+                <ul class="mb-0 font-mono text-mist"
+                  style="font-size:0.85rem; list-style-type:square; padding-left:1.2rem;">
+                  <li>rotation_range = 15°</li>
+                  <li>zoom_range = ±15%</li>
+                  <li>width_shift_range = ±10%</li>
+                  <li>height_shift_range = ±10%</li>
+                  <li>horizontal_flip = True</li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-3 bg-dark rounded border border-secondary-subtle">
+                <strong class="text-white">Tuberculosis Augmentation:</strong>
+                <ul class="mb-0 font-mono text-mist"
+                  style="font-size:0.85rem; list-style-type:square; padding-left:1.2rem;">
+                  <li>rotation_range = 10°</li>
+                  <li>zoom_range = ±10%</li>
+                  <li>width_shift_range = ±5%</li>
+                  <li>height_shift_range = ±5%</li>
+                  <li>horizontal_flip = True</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <p class="mt-3 text-mist">
+            <strong>Why Augmentation Improves Medical AI Reliability:</strong> Radiograph exposure, patients' breathing
+            volume, and patient posture vary in clinical settings. Synthesizing slight variations (rotations, zooms,
+            flips) forces the convolutional layers to learn robust structural features of consolidation, infiltrates, or
+            lesions rather than memorizing local sensor noise or alignment artifacts.
+          </p>
+        </div>
+      </section>
+
+      <!-- 4. IMAGENET TRANSFER LEARNING -->
+      <section id="transfer-learning" class="mb-5 scroll-margin">
+        <div class="glass-panel p-4">
+          <div class="eyebrow-tag mb-2">SECTION 04</div>
+          <h2 class="font-display mb-3"><i class="fa-solid fa-share-nodes me-2 text-scan"></i>Transfer Learning with
+            ImageNet</h2>
+          <p>
+            Training deep CNN architectures from scratch requires hundreds of thousands of high-quality radiographs. We
+            address this using <strong>Transfer Learning with ImageNet</strong>:
+          </p>
+
+          <div class="p-3 bg-dark rounded border border-secondary-subtle mb-4">
+            <h6 class="text-white mb-2 font-display"><i class="fa-solid fa-circle-info text-scan me-2"></i>ImageNet
+              Dataset Overview</h6>
+            <p class="mb-0 text-mist" style="font-size: 0.9rem;">
+              ImageNet is a large-scale database of annotated real-world images (containing 14 million+ images and 1,000
+              object categories). CNNs trained on ImageNet learn general hierarchical representation filters:
+            </p>
+            <ul class="text-mist mt-2 mb-0" style="font-size: 0.9rem;">
+              <li><strong>Early Layers:</strong> Edge detectors, line orientations, basic textures, color gradients.
+              </li>
+              <li><strong>Middle Layers:</strong> Geometry shapes, repeating patterns, curves, junctions, object parts.
+              </li>
+              <li><strong>Deep Layers:</strong> High-level semantic features, conceptual representations (e.g., organ
+                boundaries, lesions).</li>
+            </ul>
+          </div>
+
+          <p>
+            These pretrained weight representations are transferred to target radiology models. Because early spatial
+            features are universal, we keep them frozen and focus our optimization resources on task-specific
+            classification layers.
+          </p>
+
+          <h5 class="text-scan font-display mb-3">Transfer Learning Workflow</h5>
+          <div class="pipeline-container">
+            <div class="pipeline-step">
+              ImageNet Dataset
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-angle-right"></i></div>
+            <div class="pipeline-step">
+              Pretrained CNN Model
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-angle-right"></i></div>
+            <div class="pipeline-step">
+              Feature Extraction
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-angle-right"></i></div>
+            <div class="pipeline-step">
+              Freeze Initial Layers
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-angle-right"></i></div>
+            <div class="pipeline-step">
+              Replace Top Classification
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-angle-right"></i></div>
+            <div class="pipeline-step">
+              Train on Target Dataset
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-angle-right"></i></div>
+            <div class="pipeline-step">
+              Fine-Tuning Layers
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-angle-right"></i></div>
+            <div class="pipeline-step">
+              Disease Prediction
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. DEEP LEARNING ARCHITECTURES -->
+      <section id="architectures" class="mb-5 scroll-margin">
+        <div class="glass-panel p-4">
+          <div class="eyebrow-tag mb-2">SECTION 05</div>
+          <h2 class="font-display mb-3"><i class="fa-solid fa-network-wired me-2 text-scan"></i>Deep Learning
+            Architectures</h2>
+          <p>
+            We evaluated and trained four dominant deep CNN models, each possessing distinct topological advancements:
+          </p>
+
+          <div class="row g-4 mt-2">
+            <!-- ResNet50 -->
+            <div class="col-md-6">
+              <div class="card h-100 bg-transparent border-secondary-subtle arch-card">
+                <div class="card-body">
+                  <div class="arch-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title font-display mb-0 text-white">ResNet50</h5>
+                    <span class="arch-metric">Residual Networks</span>
+                  </div>
+                  <p class="text-mist" style="font-size:0.9rem;">
+                    <strong>Architecture Concept:</strong> Introduces skip-connections ("residual shortcuts") that
+                    bypass layers, letting gradients flow directly backwards. This resolves the vanishing gradient
+                    problem, allowing deep training.
+                  </p>
+                  <p class="text-mist" style="font-size:0.9rem;">
+                    <strong>Medical Adaptation:</strong> Pretrained ImageNet weights are loaded. We append a custom
+                    classifier head consisting of a <code>GlobalAveragePooling2D</code> layer, a <code>Dense</code>
+                    layer with 256 units (ReLU activation), a <code>BatchNormalization</code> layer, a
+                    <code>Dropout(0.4)</code> regularization layer, and a final
+                    <code>Dense(1, activation='sigmoid')</code> node for binary probability extraction.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- DenseNet121 -->
+            <div class="col-md-6">
+              <div class="card h-100 bg-transparent border-secondary-subtle arch-card">
+                <div class="card-body">
+                  <div class="arch-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title font-display mb-0 text-white">DenseNet121</h5>
+                    <span class="arch-metric">Densely Connected</span>
+                  </div>
+                  <p class="text-mist" style="font-size:0.9rem;">
+                    <strong>Architecture Concept:</strong> Connects every layer to every other layer in a dense block.
+                    Each layer receives the concatenated feature maps of all preceding layers as inputs. This promotes
+                    parameter reuse and reduces layer-redundancy.
+                  </p>
+                  <p class="text-mist" style="font-size:0.9rem;">
+                    <strong>Medical Adaptation:</strong> Highly effective for dense, overlapping lung structures. Loaded
+                    with ImageNet weights and adapted with the same pooling-dropout-sigmoid classifier head as ResNet50.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- VGG19 -->
+            <div class="col-md-6">
+              <div class="card h-100 bg-transparent border-secondary-subtle arch-card">
+                <div class="card-body">
+                  <div class="arch-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title font-display mb-0 text-white">VGG19</h5>
+                    <span class="arch-metric">Simplicity & depth</span>
+                  </div>
+                  <p class="text-mist" style="font-size:0.9rem;">
+                    <strong>Architecture Concept:</strong> Standardizes on small 3x3 convolutional kernels stacked in
+                    deep successions with periodic max-pooling. Provides a simple, sequential mapping of feature spaces.
+                  </p>
+                  <p class="text-mist" style="font-size:0.9rem;">
+                    <strong>Medical Adaptation:</strong> Highly consistent feature extraction. Due to its large
+                    parameter footprint, we customize the classifier head with high dropout regularization (0.4) and a
+                    256-node intermediate layer to avoid overfitting.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- EfficientNetB0 -->
+            <div class="col-md-6">
+              <div class="card h-100 bg-transparent border-secondary-subtle arch-card">
+                <div class="card-body">
+                  <div class="arch-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title font-display mb-0 text-white">EfficientNetB0</h5>
+                    <span class="arch-metric">Compound scaling</span>
+                  </div>
+                  <p class="text-mist" style="font-size:0.9rem;">
+                    <strong>Architecture Concept:</strong> Uses a novel compound scaling formula to scale network depth,
+                    width, and input resolution uniformly. Uses MBConv (Mobile Inverted Bottleneck Convolution) blocks
+                    to achieve state-of-the-art accuracy with minimal parameter footprints.
+                  </p>
+                  <p class="text-mist" style="font-size:0.9rem;">
+                    <strong>Medical Adaptation:</strong> Excellent deployment candidate. Loaded with ImageNet weights
+                    and trained with identical diagnostic classifiers. Preprocessing scaling is handled directly inside
+                    the network.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. FINE TUNING STRATEGY -->
+      <section id="fine-tuning" class="mb-5 scroll-margin">
+        <div class="glass-panel p-4">
+          <div class="eyebrow-tag mb-2">SECTION 06</div>
+          <h2 class="font-display mb-3"><i class="fa-solid fa-sliders me-2 text-scan"></i>Model Fine-Tuning Strategy
+          </h2>
+          <p>
+            Training is split into a **two-stage optimization workflow** to preserve pretrained general features while
+            fitting complex medical disease patterns:
+          </p>
+
+          <div class="table-responsive mt-3">
+            <table class="table table-dark table-striped table-bordered align-middle text-mist"
+              style="font-size: 0.9rem;">
+              <thead class="text-scan">
+                <tr>
+                  <th>Architecture</th>
+                  <th>Dataset</th>
+                  <th>Stage 1 (Feature Extraction)</th>
+                  <th>Stage 2 (Fine-Tuning)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>DenseNet121</strong></td>
+                  <td>Pneumonia</td>
+                  <td>Base model fully frozen. Classifier head trained (10 epochs).</td>
+                  <td>Last 150 layers unfrozen (`layers[-150:]`). Remaining frozen.</td>
+                </tr>
+                <tr>
+                  <td><strong>DenseNet121</strong></td>
+                  <td>Tuberculosis</td>
+                  <td>Base model fully frozen. Classifier head trained (15 epochs).</td>
+                  <td>Last 50 layers unfrozen except BatchNormalization layers.</td>
+                </tr>
+                <tr>
+                  <td><strong>ResNet50</strong></td>
+                  <td>Pneumonia</td>
+                  <td>Base model fully frozen. Classifier head trained (10 epochs).</td>
+                  <td>Last 150 layers unfrozen (`layers[-150:]`). Remaining frozen.</td>
+                </tr>
+                <tr>
+                  <td><strong>ResNet50</strong></td>
+                  <td>Tuberculosis</td>
+                  <td>Base model fully frozen. Classifier head trained (15 epochs).</td>
+                  <td>Last 35 layers unfrozen except BatchNormalization layers.</td>
+                </tr>
+                <tr>
+                  <td><strong>VGG19</strong></td>
+                  <td>Pneumonia</td>
+                  <td>Base model fully frozen. Classifier head trained (10 epochs).</td>
+                  <td>Last 10 layers unfrozen (`layers[-10:]`). Remaining frozen.</td>
+                </tr>
+                <tr>
+                  <td><strong>VGG19</strong></td>
+                  <td>Tuberculosis</td>
+                  <td>Base model fully frozen. Classifier head trained (15 epochs).</td>
+                  <td>Last 35 layers unfrozen except BatchNormalization layers.</td>
+                </tr>
+                <tr>
+                  <td><strong>EfficientNetB0</strong></td>
+                  <td>Pneumonia</td>
+                  <td>Base model fully frozen. Classifier head trained (10 epochs).</td>
+                  <td>Last 150 layers unfrozen (`layers[-150:]`). Remaining frozen.</td>
+                </tr>
+                <tr>
+                  <td><strong>EfficientNetB0</strong></td>
+                  <td>Tuberculosis</td>
+                  <td>Base model fully frozen. Classifier head trained (15 epochs).</td>
+                  <td>Last 35 layers unfrozen except BatchNormalization layers.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="alert alert-info py-2 font-mono mt-3"
+            style="font-size:0.85rem; background: rgba(63, 214, 224, 0.05); border-color: rgba(63, 214, 224, 0.15);">
+            <i class="fa-solid fa-circle-info me-2 text-scan"></i>
+            <strong>Technical Note:</strong> BatchNormalization layers are kept frozen during Stage 2 fine-tuning on the
+            Tuberculosis dataset. Unfreezing them in small batches causes variance/mean statistics tracking instability,
+            which degrades overall performance.
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. OPTIMIZATION STRATEGY -->
+      <section id="optimization" class="mb-5 scroll-margin">
+        <div class="glass-panel p-4">
+          <div class="eyebrow-tag mb-2">SECTION 07</div>
+          <h2 class="font-display mb-3"><i class="fa-solid fa-gauge-high me-2 text-scan"></i>Optimization Strategy</h2>
+          <p>
+            To thoroughly evaluate optimizer stability under different dataset structures, each trial compared three
+            major optimization algorithms:
+          </p>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <div class="p-3 bg-dark rounded border border-secondary-subtle h-100">
+                <strong class="text-white font-display">Adam (Adaptive Moment Estimation)</strong>
+                <p class="mb-0 text-mist" style="font-size:0.85rem;">
+                  Utilizes adaptive learning rates by tracking exponentially decaying averages of past gradients (first
+                  and second raw moments). Very robust to sparse gradient states.
+                </p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-3 bg-dark rounded border border-secondary-subtle h-100">
+                <strong class="text-white font-display">AdamW (Adam with Weight Decay)</strong>
+                <p class="mb-0 text-mist" style="font-size:0.85rem;">
+                  Decouples weight decay directly from gradient updates. This significantly improves generalization
+                  compared to standard L2 regularization inside adaptive methods.
+                </p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-3 bg-dark rounded border border-secondary-subtle h-100">
+                <strong class="text-white font-display">SGD (Stochastic Gradient Descent)</strong>
+                <p class="mb-0 text-mist" style="font-size:0.85rem;">
+                  Trained with a constant momentum of 0.9. Smooths gradient updates across local minima. Helps models
+                  converge to flatter, more generalizable basins.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <h5 class="text-scan font-display mb-3">Hyperparameter & Loss Configuration</h5>
+          <table class="table table-dark table-striped table-bordered text-mist align-middle" style="font-size:0.9rem;">
+            <tbody>
+              <tr>
+                <td><strong>Loss Function</strong></td>
+                <td class="font-mono text-white"><code>binary_crossentropy</code></td>
+              </tr>
+              <tr>
+                <td><strong>Evaluation Metrics</strong></td>
+                <td class="font-mono text-white"><code>accuracy</code>, <code>AUC (Area Under ROC Curve)</code></td>
+              </tr>
+              <tr>
+                <td><strong>Stage 1 Learning Rates</strong></td>
+                <td class="text-white">
+                  <strong>Pneumonia:</strong> <code class="text-scan">1e-4</code> (all)<br>
+                  <strong>Tuberculosis:</strong> <code class="text-scan">1e-4</code> (Adam/AdamW), <code
+                    class="text-scan">1e-3</code> (SGD with momentum)
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Stage 2 Learning Rates</strong></td>
+                <td class="text-white">
+                  <strong>Both Datasets:</strong> <code class="text-scan">1e-5</code> (all optimizers for fine-tuning
+                  stability)
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. CALLBACKS AND TRAINING IMPROVEMENTS -->
+      <section id="callbacks" class="mb-5 scroll-margin">
+        <div class="glass-panel p-4">
+          <div class="eyebrow-tag mb-2">SECTION 08</div>
+          <h2 class="font-display mb-3"><i class="fa-solid fa-clock me-2 text-scan"></i>Callbacks and Training
+            Improvements</h2>
+          <p>
+            TensorFlow callbacks were configured to monitor validation metrics, dynamic learning rate updates, and early
+            training terminations:
+          </p>
+
+          <div class="row g-4">
+            <!-- EarlyStopping -->
+            <div class="col-md-6">
+              <div class="card h-100 bg-transparent border-secondary-subtle">
+                <div class="card-body">
+                  <h5 class="card-title font-display text-scan mb-2">EarlyStopping</h5>
+                  <p class="text-mist" style="font-size: 0.9rem;">
+                    Terminates training if the monitored metric stops improving, preventing overfitting on training
+                    noise.
+                  </p>
+                  <ul class="mb-0 font-mono text-mist" style="font-size: 0.85rem; padding-left: 1.2rem;">
+                    <li>Monitor: val_loss</li>
+                    <li>Pneumonia Patience: 4 epochs</li>
+                    <li>Tuberculosis Patience: 5 epochs</li>
+                    <li>restore_best_weights: True</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- ReduceLROnPlateau -->
+            <div class="col-md-6">
+              <div class="card h-100 bg-transparent border-secondary-subtle">
+                <div class="card-body">
+                  <h5 class="card-title font-display text-scan mb-2">ReduceLROnPlateau</h5>
+                  <p class="text-mist" style="font-size: 0.9rem;">
+                    Dynamically decreases the learning rate if the validation loss plateaus, allowing finer updates.
+                  </p>
+                  <ul class="mb-0 font-mono text-mist" style="font-size: 0.85rem; padding-left: 1.2rem;">
+                    <li>Monitor: val_loss</li>
+                    <li>Factor: 0.5 (halves learning rate)</li>
+                    <li>Patience: 2 epochs</li>
+                    <li>Tuberculosis min_lr: 1e-7</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <h5 class="text-scan font-display mb-3">ModelCheckpoint & Logging</h5>
+            <p>
+              To ensure that checkpoints are not lost, a <strong><code>ModelCheckpoint</code></strong> monitored
+              <code>val_loss</code> at every epoch, saving only the optimal parameters
+              (<code>save_best_only=True</code>) in <code>best_model.keras</code>. The Tuberculosis training
+              configurations also utilized a <strong><code>CSVLogger</code></strong> callback to output comprehensive
+              epoch performance data (accuracy, loss, val_accuracy, val_loss) directly to a persistent
+              <code>history.csv</code> file.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. EVALUATION METRICS -->
+      <section id="metrics" class="mb-5 scroll-margin">
+        <div class="glass-panel p-4">
+          <div class="eyebrow-tag mb-2">SECTION 09</div>
+          <h2 class="font-display mb-3"><i class="fa-solid fa-square-poll-vertical me-2 text-scan"></i>Evaluation
+            Metrics</h2>
+          <p>
+            Our models are evaluated across multiple criteria, reflecting diagnostic safety standards:
+          </p>
+
+          <table class="table table-dark table-striped table-bordered text-mist align-middle" style="font-size:0.9rem;">
+            <thead class="text-scan">
+              <tr>
+                <th style="width: 25%;">Metric</th>
+                <th>Mathematical Concept / Formula</th>
+                <th>Clinical / Diagnostic Significance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Accuracy</strong></td>
+                <td class="font-mono text-white">(TP + TN) / Total</td>
+                <td>Overall prediction correctness across all scans.</td>
+              </tr>
+              <tr>
+                <td><strong>Precision</strong></td>
+                <td class="font-mono text-white">TP / (TP + FP)</td>
+                <td>Measures reliability of positive diagnoses: reduces false alarms.</td>
+              </tr>
+              <tr>
+                <td><strong>Recall (Sensitivity)</strong></td>
+                <td class="font-mono text-white">TP / (TP + FN)</td>
+                <td><strong>Critical clinical metric.</strong> Minimizes false negatives, ensuring diseases are not
+                  missed.</td>
+              </tr>
+              <tr>
+                <td><strong>F1-score</strong></td>
+                <td class="font-mono text-white">2 &times; (P &times; R) / (P + R)</td>
+                <td>Harmonic mean balancing precision and recall.</td>
+              </tr>
+              <tr>
+                <td><strong>Confusion Matrix</strong></td>
+                <td>Grid plotting True Positives, True Negatives, False Positives, False Negatives.</td>
+                <td>Shows exactly what types of misclassifications the model makes.</td>
+              </tr>
+              <tr>
+                <td><strong>ROC Curve &amp; AUC</strong></td>
+                <td>Plots True Positive Rate against False Positive Rate across thresholds.</td>
+                <td>Shows model discrimination capacity; AUC of 1.0 represents a perfect classifier.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 10. TECHNOLOGY STACK -->
+      <section id="stack" class="mb-5 scroll-margin">
+        <div class="glass-panel p-4">
+          <div class="eyebrow-tag mb-2">SECTION 10</div>
+          <h2 class="font-display mb-3"><i class="fa-solid fa-layer-group me-2 text-scan"></i>Technology Stack</h2>
+          <p>
+            The production workflow and experimental pipelines are constructed utilizing the following frameworks:
+          </p>
+
+          <div class="row g-3">
+            <div class="col-md-6 col-xl-4">
+              <div class="p-3 bg-dark rounded border border-secondary-subtle h-100">
+                <h6 class="text-white mb-2"><i class="fa-brands fa-python text-scan me-2"></i>Programming</h6>
+                <p class="mb-0 text-mist" style="font-size:0.85rem;"><strong>Python:</strong> Primary language for
+                  dataset preparation, CNN training, and web backend compilation.</p>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+              <div class="p-3 bg-dark rounded border border-secondary-subtle h-100">
+                <h6 class="text-white mb-2"><i class="fa-solid fa-brain text-scan me-2"></i>Deep Learning</h6>
+                <p class="mb-0 text-mist" style="font-size:0.85rem;"><strong>TensorFlow &amp; Keras:</strong> Executes
+                  parallel tensor operations, loads pre-trained ImageNet weights, and runs predictions.</p>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+              <div class="p-3 bg-dark rounded border border-secondary-subtle h-100">
+                <h6 class="text-white mb-2"><i class="fa-solid fa-cloud text-scan me-2"></i>Environment</h6>
+                <p class="mb-0 text-mist" style="font-size:0.85rem;"><strong>Kaggle Notebooks:</strong> GPU environments
+                  (P100 or double T4 systems) utilized to train the model weights.</p>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+              <div class="p-3 bg-dark rounded border border-secondary-subtle h-100">
+                <h6 class="text-white mb-2"><i class="fa-solid fa-server text-scan me-2"></i>Backend Framework</h6>
+                <p class="mb-0 text-mist" style="font-size:0.85rem;"><strong>Flask (Python):</strong> Web routing
+                  framework serving predictions, parsing metrics logs, and generating reports.</p>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+              <div class="p-3 bg-dark rounded border border-secondary-subtle h-100">
+                <h6 class="text-white mb-2"><i class="fa-solid fa-code text-scan me-2"></i>Frontend UI</h6>
+                <p class="mb-0 text-mist" style="font-size:0.85rem;"><strong>HTML5, CSS3 &amp; Bootstrap 5:</strong>
+                  Responsive, dark-themed dashboard presenting comparison charts and prediction models.</p>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+              <div class="p-3 bg-dark rounded border border-secondary-subtle h-100">
+                <h6 class="text-white mb-2"><i class="fa-brands fa-js text-scan me-2"></i>Client Logic</h6>
+                <p class="mb-0 text-mist" style="font-size:0.85rem;"><strong>Vanilla JavaScript:</strong> Asynchronous
+                  client-side dashboard queries, prediction file uploads, and chart rendering.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ MODEL PIPELINE OVERVIEW ============ -->
+      <section class="section scroll-margin mb-5" id="workflow"
+        style="background:#0c121a; border-top:1px solid rgba(255,255,255,.06); border-bottom:1px solid rgba(255,255,255,.06); padding: 3rem 1.5rem; border-radius: 10px;">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow-tag">
+              11 <span class="dot">·</span> Workflow
+            </span>
+            <h2>Model Development Workflow</h2>
+            <p class="section-sub">
+              The complete lifecycle of our deep learning system —
+              from chest X-ray dataset preparation to optimized disease classification.
+            </p>
+          </div>
+
+          <div class="pipeline-home-container">
+
+            <div class="phome-step">
+              <div class="phome-icon"><i class="fa-solid fa-database"></i></div>
+              <div>
+                <strong>Medical Dataset</strong>
+                <p>Chest X-ray images organized into disease classes with proper train, validation and test splits.</p>
+              </div>
+            </div>
+            <div class="phome-arrow"><i class="fa-solid fa-chevron-down"></i></div>
+
+            <div class="phome-step">
+              <div class="phome-icon"><i class="fa-solid fa-maximize"></i></div>
+              <div>
+                <strong>Data Preprocessing</strong>
+                <p>Images resized to 224×224 pixels with model-specific ImageNet normalization.</p>
+              </div>
+            </div>
+            <div class="phome-arrow"><i class="fa-solid fa-chevron-down"></i></div>
+
+            <div class="phome-step">
+              <div class="phome-icon"><i class="fa-solid fa-crop-simple"></i></div>
+              <div>
+                <strong>Image Augmentation</strong>
+                <p>Rotation, zoom, shifting and flipping techniques applied to improve generalization.</p>
+              </div>
+            </div>
+            <div class="phome-arrow"><i class="fa-solid fa-chevron-down"></i></div>
+
+            <div class="phome-step">
+              <div class="phome-icon"><i class="fa-solid fa-share-nodes"></i></div>
+              <div>
+                <strong>Transfer Learning</strong>
+                <p>Pretrained ImageNet architectures used for feature extraction and medical image adaptation.</p>
+              </div>
+            </div>
+            <div class="phome-arrow"><i class="fa-solid fa-chevron-down"></i></div>
+
+            <div class="phome-step">
+              <div class="phome-icon"><i class="fa-solid fa-brain"></i></div>
+              <div>
+                <strong>Model Training</strong>
+                <p>Two-stage training approach with frozen feature extraction followed by selective fine tuning.</p>
+              </div>
+            </div>
+            <div class="phome-arrow"><i class="fa-solid fa-chevron-down"></i></div>
+
+            <div class="phome-step">
+              <div class="phome-icon"><i class="fa-solid fa-gauge-high"></i></div>
+              <div>
+                <strong>Optimizer Selection</strong>
+                <p>Adam, AdamW and SGD compared to analyze convergence and generalization behavior.</p>
+              </div>
+            </div>
+            <div class="phome-arrow"><i class="fa-solid fa-chevron-down"></i></div>
+
+            <div class="phome-step">
+              <div class="phome-icon"><i class="fa-solid fa-square-poll-vertical"></i></div>
+              <div>
+                <strong>Performance Evaluation</strong>
+                <p>Accuracy, Precision, Recall, F1-score, ROC-AUC, confusion matrices and evaluation analysis.</p>
+              </div>
+            </div>
+            <div class="phome-arrow"><i class="fa-solid fa-chevron-down"></i></div>
+
+            <div class="phome-step phome-step-final">
+              <div class="phome-icon phome-icon-final"><i class="fa-solid fa-stethoscope"></i></div>
+              <div>
+                <strong>Disease Prediction</strong>
+                <p>Final trained models used for prediction on unseen chest X-ray images.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<style>
+  /* CSS Scroll margin to avoid sticky navbar overlapping sections when navigating */
+  .scroll-margin {
+    scroll-margin-top: 100px;
+  }
+</style>
+{% endblock %}

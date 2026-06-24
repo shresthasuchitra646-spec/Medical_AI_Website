@@ -1,0 +1,7 @@
+TN: 149
+FP: 1
+FN: 17
+TP: 133
+
+False Negative Rate: 0.113333
+False Positive Rate: 0.006667

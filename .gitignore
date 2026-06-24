@@ -1,0 +1,79 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+ENV/
+env/
+.env
+.venv/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Flask uploads and temporary files
+uploads/
+static/uploads/
+
+# IDE / editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and runtime files
+*.log
+*.pot
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+*.wheel
+
+# TensorFlow / Keras checkpoint and model artifacts
+*.keras
+*.h5
+*.hdf5
+*.ckpt
+*.weights
+
+# Data export and temp artifacts
+*.csv
+*.zip
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+*.tmp
+*.temp
+
+# Report files
+*.pdf
+
+# Notebook output
+*.nbconvert.ipynb
+
+# Ignore local environment specifics
+local_settings.py
+secret_settings.py
+
+# Ignore system files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
