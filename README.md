@@ -15,6 +15,8 @@ This project evaluates multiple deep learning architectures and optimization str
 
 The workflow includes dataset preparation, transfer learning with ImageNet pretrained backbones, model training, result visualization, live inference, and Google Analytics integration for live user tracking on the web interface.
 
+#### HuggingFace Link - [PulmoMetrics](https://huggingface.co/spaces/ShresthaSuchitra/pulmonary-disease-ai-platform)
+
 ## Key Features
 
 - Multi-model evaluation across four CNN architectures
