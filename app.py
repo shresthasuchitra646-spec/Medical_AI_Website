@@ -76,21 +76,38 @@ CLEANUP_INTERVAL_MINUTES = 10
 
 # These three lists drive every dropdown on the site.
 # Edit them if your combinations change.
-DATASETS = ["pneumonia", "Tuberculosis"]
+DATASETS = ["pneumonia", "tuberculosis"]
 MODELS = ["DenseNet121", "EfficientNetB0", "ResNet50", "VGG19"]
 OPTIMIZERS = ["Adam", "AdamW", "SGD"]
 
 # What the two classes are called for each dataset (used to label predictions)
 CLASS_NAMES = {
     "pneumonia": ["NORMAL", "PNEUMONIA"],
-    "Tuberculosis": ["NORMAL", "Tuberculosis"],
+    "tuberculosis": ["NORMAL", "Tuberculosis"],
 }
 
 app = Flask(__name__)
+print("="*80)
+print("RUNNING FROM")
+print(BASE_DIR)
+print("="*80)
+
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16 MB max upload
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 logger = logging.getLogger(__name__)
+
+# ----------------------------------------------------------------
+# 1c. HUGGING FACE MODEL STORAGE (on-demand TFLite loading)
+# ----------------------------------------------------------------
+# Models are no longer read from a local models/ folder. They live in a
+# separate Hugging Face Model repo and get downloaded the first time each
+# one is requested, then kept warm in a small in-memory cache.
+HF_MODEL_REPO = os.environ.get("HF_MODEL_REPO", "ShresthaSuchitra/Medical_AI_Models")
+HF_TOKEN = os.environ.get("HF_TOKEN")          # only needed if HF_MODEL_REPO is private
+HF_CACHE_DIR = os.path.join("/tmp", "downloaded_models")
+MAX_LOADED_MODELS = 3                           # interpreters kept warm in RAM at once
+os.makedirs(HF_CACHE_DIR, exist_ok=True)
 
 
 # ----------------------------------------------------------------
@@ -453,95 +470,130 @@ def serve_result_file(dataset, model, optimizer, filename):
 
 
 # ----------------------------------------------------------------
-# 7. PREDICTION: loading a trained model + running inference
+# 7. PREDICTION: downloading + running a TFLite model on demand
 # ----------------------------------------------------------------
-_MODEL_CACHE = {}  # keeps loaded Keras models in memory so repeat predictions are fast
+# Models are no longer bundled with the code or loaded all at once. Each
+# one is pulled from the Hugging Face Hub the first time it's requested,
+# converted to TFLite ahead of time (see convert_to_tflite.py), and kept
+# warm in a small LRU cache so RAM stays bounded no matter how many of
+# the 24 combinations get tested over the life of the running process.
+import threading
+from collections import OrderedDict
+from huggingface_hub import hf_hub_download, HfApi
+
+_loaded_interpreters = OrderedDict()  # small in-memory LRU cache of TFLite interpreters
+_cache_lock = threading.Lock()
+_repo_files_cache = None               # list_repo_files() result, fetched once per process
 
 
-def find_case_insensitive_path(base, component):
+def get_repo_files():
+    """Lists every file in the Hugging Face model repo once, then reuses
+    that list for the life of the process (the repo's contents don't
+    change while the app is running)."""
+    global _repo_files_cache
+    if _repo_files_cache is None:
+        _repo_files_cache = HfApi().list_repo_files(repo_id=HF_MODEL_REPO, repo_type="model", token=HF_TOKEN)
+    return _repo_files_cache
+
+
+def find_case_insensitive_segment(valid_segments, component):
     """
-    Finds a case-insensitive match for `component` in directory `base`.
-    Also handles the common typo 'EffiecientNetB0' for 'EfficientNetB0'.
+    Same matching rules as the old local-disk version: exact match, then
+    case-insensitive, then the 'EffiecientNetB0' typo -- just applied to
+    the cached remote file list instead of os.listdir().
     """
-    if not os.path.isdir(base):
-        return None
-    try:
-        entries = os.listdir(base)
-    except OSError:
-        return None
-    
-    # Try exact match first
-    if component in entries:
-        return os.path.join(base, component)
-        
-    # Try case-insensitive match
+    if component in valid_segments:
+        return component
     lower_component = component.lower()
-    for entry in entries:
-        if entry.lower() == lower_component:
-            return os.path.join(base, entry)
-            
-    # Handle the specific typo 'EffiecientNetB0' <-> 'EfficientNetB0'
+    for seg in valid_segments:
+        if seg.lower() == lower_component:
+            return seg
     if lower_component == "efficientnetb0":
-        for entry in entries:
-            if entry.lower() == "effiecientnetb0":
-                return os.path.join(base, entry)
-                
+        for seg in valid_segments:
+            if seg.lower() == "effiecientnetb0":
+                return seg
     return None
 
 
-def get_model_path(dataset, model, optimizer):
+def get_model_relative_path(dataset, model, optimizer):
     """
-    Looks for your saved model at:
-        models/<dataset>/<model>/<optimizer>/final_model.keras
-    If not found, looks for:
-        models/<dataset>/<model>/<optimizer>/best_model.keras
+    Resolves dataset/model/optimizer (handling case differences and the
+    EfficientNetB0 typo, exactly like the old local-disk version) into the
+    exact filename that exists in the Hugging Face model repo.
+
+    Looks for models/<dataset>/<model>/<optimizer>/best_model.tflite
+    first (the checkpoint with the best validation score), falling back
+    to final_model.tflite only if best_model.tflite isn't present.
     """
-    # Resolve dataset folder (e.g. Tuberculosis -> tuberculosis)
-    dataset_dir = find_case_insensitive_path(MODELS_DIR, dataset)
-    if not dataset_dir:
-        dataset_dir = os.path.join(MODELS_DIR, dataset)
-        
-    # Resolve model folder (e.g. EfficientNetB0 -> EffiecientNetB0)
-    model_dir = find_case_insensitive_path(dataset_dir, model)
-    if not model_dir:
-        model_dir = os.path.join(dataset_dir, model)
-        
-    # Resolve optimizer folder
-    opt_dir = find_case_insensitive_path(model_dir, optimizer)
-    if not opt_dir:
-        opt_dir = os.path.join(model_dir, optimizer)
-        
-    possible_models = ["final_model.keras", "best_model.keras"]
-    for file in possible_models:
-        candidate = os.path.join(opt_dir, file)
-        if os.path.exists(candidate):
+    files = get_repo_files()
+
+    datasets_seen = {p.split("/")[1] for p in files if p.startswith("models/") and len(p.split("/")) > 1}
+    actual_dataset = find_case_insensitive_segment(datasets_seen, dataset)
+    if not actual_dataset:
+        return None
+
+    prefix = f"models/{actual_dataset}/"
+    models_seen = {p.split("/")[2] for p in files if p.startswith(prefix) and len(p.split("/")) > 2}
+    actual_model = find_case_insensitive_segment(models_seen, model)
+    if not actual_model:
+        return None
+
+    prefix = f"models/{actual_dataset}/{actual_model}/"
+    optimizers_seen = {p.split("/")[3] for p in files if p.startswith(prefix) and len(p.split("/")) > 3}
+    actual_optimizer = find_case_insensitive_segment(optimizers_seen, optimizer)
+    if not actual_optimizer:
+        return None
+
+    base = f"models/{actual_dataset}/{actual_model}/{actual_optimizer}"
+    for filename in ("best_model.tflite", "final_model.tflite"):
+        candidate = f"{base}/{filename}"
+        if candidate in files:
             return candidate
-            
     return None
 
 
-def load_keras_model(path):
-    if path in _MODEL_CACHE:
-        return _MODEL_CACHE[path]
-    # Imported here (not at the top of the file) so the rest of the site
-    # still works even before TensorFlow is installed or before any
-    # model files have been added yet.
-    from tensorflow.keras.models import load_model
-    keras_model = load_model(path)
-    _MODEL_CACHE[path] = keras_model
-    return keras_model
+def load_tflite_interpreter(relative_path):
+    """Downloads (if not already cached on disk) and loads a TFLite model,
+    keeping at most MAX_LOADED_MODELS interpreters warm in memory."""
+    with _cache_lock:
+        if relative_path in _loaded_interpreters:
+            _loaded_interpreters.move_to_end(relative_path)
+            return _loaded_interpreters[relative_path]
+
+        local_path = os.path.join(HF_CACHE_DIR, relative_path)
+        if not os.path.exists(local_path):
+            hf_hub_download(
+                repo_id=HF_MODEL_REPO,
+                filename=relative_path,
+                local_dir=HF_CACHE_DIR,
+                token=HF_TOKEN,
+            )
+
+        # Imported here (not at the top of the file) so the rest of the
+        # site still works even before TensorFlow is installed.
+        import tensorflow as tf
+
+        interpreter = tf.lite.Interpreter(model_path=local_path)
+        interpreter.allocate_tensors()
+
+        _loaded_interpreters[relative_path] = interpreter
+        _loaded_interpreters.move_to_end(relative_path)
+
+        while len(_loaded_interpreters) > MAX_LOADED_MODELS:
+            _loaded_interpreters.popitem(last=False)  # drop the least-recently-used model
+
+        return interpreter
 
 
 def load_selected_model(dataset, model_name, optimizer):
     """
-    Resolves the model path and loads/caches the Keras model.
-    Raises FileNotFoundError if no model is found in the path.
+    Resolves the model's path in the Hugging Face repo and loads/caches
+    the TFLite interpreter. Raises FileNotFoundError if no model is found.
     """
-    model_path = get_model_path(dataset, model_name, optimizer)
-    if model_path is None:
-        base_path = os.path.join("models", dataset, model_name, optimizer)
-        raise FileNotFoundError(f"No trained model found in {base_path}")
-    return load_keras_model(model_path)
+    relative_path = get_model_relative_path(dataset, model_name, optimizer)
+    if relative_path is None:
+        raise FileNotFoundError(f"No trained model found in the Hugging Face repo for models/{dataset}/{model_name}/{optimizer}/")
+    return load_tflite_interpreter(relative_path)
 
 
 def get_preprocess_fn(model_name):
@@ -569,13 +621,20 @@ def preprocess_uploaded_image(filepath, model_name, target_size=(224, 224)):
 def run_prediction(dataset, model_name, optimizer, filepath):
     """Loads the right model, runs it on the image, and returns a clean result dict."""
     try:
-        keras_model = load_selected_model(dataset, model_name, optimizer)
+        interpreter = load_selected_model(dataset, model_name, optimizer)
     except FileNotFoundError:
-        return {"error": (f"No trained model file found at:\n"
-                          f"models/{dataset}/{model_name}/{optimizer}/final_model.keras")}
+        return {"error": (f"No trained model found in the Hugging Face repo for:\n"
+                          f"models/{dataset}/{model_name}/{optimizer}/")}
 
     x = preprocess_uploaded_image(filepath, model_name)
-    raw_output = keras_model.predict(x, verbose=0)[0]
+
+    input_details = interpreter.get_input_details()
+    output_details = interpreter.get_output_details()
+    x = x.astype(input_details[0]["dtype"])
+
+    interpreter.set_tensor(input_details[0]["index"], x)
+    interpreter.invoke()
+    raw_output = interpreter.get_tensor(output_details[0]["index"])[0]
 
     classes = CLASS_NAMES.get(dataset, [f"Class {i}" for i in range(len(raw_output))])
 
@@ -584,13 +643,25 @@ def run_prediction(dataset, model_name, optimizer, filepath):
         prob_positive = float(raw_output[0])
         predicted_idx = 1 if prob_positive >= 0.5 else 0
         confidence = prob_positive if predicted_idx == 1 else 1 - prob_positive
+        class_probabilities = {
+            classes[0]: round((1 - prob_positive) * 100, 2),
+            classes[1]: round(prob_positive * 100, 2)
+        }
     else:
         # Softmax over N classes -> take the highest-probability class
         predicted_idx = int(raw_output.argmax())
         confidence = float(raw_output[predicted_idx])
+        class_probabilities = {
+            cls_name: round(float(raw_output[i]) * 100, 2)
+            for i, cls_name in enumerate(classes)
+        }
 
     predicted_label = classes[predicted_idx] if predicted_idx < len(classes) else str(predicted_idx)
-    return {"prediction": predicted_label, "confidence": round(confidence * 100, 2)}
+    return {
+        "prediction": predicted_label,
+        "confidence": round(confidence * 100, 2),
+        "class_probabilities": class_probabilities
+    }
 
 
 @app.route("/api/predict", methods=["POST"])
@@ -629,6 +700,7 @@ def api_predict():
     return jsonify({
         "prediction": result["prediction"],
         "confidence": result["confidence"],
+        "class_probabilities": result.get("class_probabilities", {}),
         "image_url": url_for("static", filename=f"uploads/{saved_name}"),
         "image_filename": saved_name,
         "metrics": combo_data["metrics"],
@@ -638,10 +710,12 @@ def api_predict():
 
 @app.route("/api/download-report", methods=["POST"])
 def api_download_report():
-    """Builds a one-page PDF report for the 'Download Result' button."""
+    """Builds a multi-page PDF report using ReportLab Platypus."""
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import mm
-    from reportlab.pdfgen import canvas
+    from reportlab.lib.units import mm, inch
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib import colors
 
     form = request.form
     image_filename = form.get("image_filename", "")
@@ -650,41 +724,201 @@ def api_download_report():
     optimizer = form.get("optimizer", "")
     pred = form.get("prediction", "")
     confidence = form.get("confidence", "")
+    reliability = form.get("reliabilityLevel", "")
+
+    # Get metrics and classification report
+    combo_data = load_combo_results(dataset, model_name, optimizer)
 
     buf = io.BytesIO()
-    c = canvas.Canvas(buf, pagesize=A4)
-    width, height = A4
+    doc = SimpleDocTemplate(buf, pagesize=A4,
+                            rightMargin=15*mm, leftMargin=15*mm,
+                            topMargin=20*mm, bottomMargin=20*mm)
 
-    c.setFont("Helvetica-Bold", 16)
-    c.drawString(20 * mm, height - 25 * mm, "Chest X-Ray Prediction Report")
-    c.setFont("Helvetica", 10)
-    c.setFillGray(0.4)
-    c.drawString(20 * mm, height - 31 * mm, "For academic / research purposes only -- not a certified diagnostic tool.")
-    c.setFillGray(0)
+    styles = getSampleStyleSheet()
+    
+    # Custom styles
+    title_style = ParagraphStyle(
+        'TitleStyle',
+        parent=styles['Heading1'],
+        fontName='Helvetica-Bold',
+        fontSize=18,
+        spaceAfter=6,
+        alignment=1 # Center
+    )
+    subtitle_style = ParagraphStyle(
+        'SubtitleStyle',
+        parent=styles['Normal'],
+        fontName='Helvetica',
+        fontSize=12,
+        textColor=colors.HexColor('#666666'),
+        spaceAfter=12,
+        alignment=1 # Center
+    )
+    section_heading = ParagraphStyle(
+        'SectionHeading',
+        parent=styles['Heading2'],
+        fontName='Helvetica-Bold',
+        fontSize=14,
+        textColor=colors.HexColor('#2c3e50'),
+        spaceBefore=12,
+        spaceAfter=6
+    )
+    normal_style = styles['Normal']
+    normal_style.fontName = 'Helvetica'
+    normal_style.fontSize = 10
+    normal_style.leading = 14
+    
+    elements = []
 
-    c.setFont("Helvetica", 11)
-    y = height - 45 * mm
-    for line in (
-        f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-        f"Dataset: {dataset}",
-        f"Model: {model_name}",
-        f"Optimizer: {optimizer}",
-        f"Prediction: {pred}",
-        f"Confidence: {confidence}%",
-    ):
-        c.drawString(20 * mm, y, line)
-        y -= 7 * mm
+    # --- Header ---
+    elements.append(Paragraph("Pulmonary Disease Research Platform", title_style))
+    elements.append(Paragraph("Chest X-Ray Prediction Report", subtitle_style))
+    elements.append(Paragraph(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", 
+                              ParagraphStyle('Date', parent=normal_style, alignment=1)))
+    
+    # Separator
+    elements.append(Spacer(1, 10))
+    elements.append(Table([['']], colWidths=[180*mm], 
+                          style=[('LINEBELOW', (0,0), (-1,-1), 1, colors.HexColor('#bdc3c7'))]))
+    elements.append(Spacer(1, 10))
+
+    # --- Prediction Summary & Image (Two-Column) ---
+    elements.append(Paragraph("Prediction Summary", section_heading))
+    
+    summary_data = [
+        [Paragraph("<b>Dataset:</b>", normal_style), Paragraph(dataset, normal_style)],
+        [Paragraph("<b>Model:</b>", normal_style), Paragraph(model_name, normal_style)],
+        [Paragraph("<b>Optimizer:</b>", normal_style), Paragraph(optimizer, normal_style)],
+        [Paragraph("<b>Prediction:</b>", normal_style), Paragraph(pred, normal_style)],
+        [Paragraph("<b>Confidence:</b>", normal_style), Paragraph(f"{confidence}%", normal_style)],
+        [Paragraph("<b>Reliability Level:</b>", normal_style), Paragraph(reliability, normal_style)],
+    ]
+    summary_table = Table(summary_data, colWidths=[40*mm, 60*mm])
+    summary_table.setStyle(TableStyle([
+        ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 6),
+    ]))
 
     image_path = os.path.join(UPLOAD_DIR, os.path.basename(image_filename))
+    img_element = ""
     if os.path.exists(image_path):
         try:
-            c.drawImage(image_path, 20 * mm, y - 95 * mm, width=85 * mm, height=85 * mm,
-                        preserveAspectRatio=True, anchor="c")
+            # max width and height 75mm
+            img_element = Image(image_path, width=75*mm, height=75*mm, kind='proportional')
         except Exception:
-            pass  # if the image can't be embedded, the text report still downloads fine
+            img_element = Paragraph("<i>Image not available</i>", normal_style)
 
-    c.showPage()
-    c.save()
+    # Wrap summary and image into a main table
+    layout_data = [[summary_table, img_element]]
+    layout_table = Table(layout_data, colWidths=[105*mm, 75*mm])
+    layout_table.setStyle(TableStyle([
+        ('VALIGN', (0,0), (-1,-1), 'TOP'),
+        ('ALIGN', (1,0), (1,0), 'CENTER'),
+    ]))
+    
+    elements.append(layout_table)
+    elements.append(Spacer(1, 10))
+
+    # --- Dataset Scope ---
+    elements.append(Paragraph("Dataset Scope", section_heading))
+    if dataset.lower() == "pneumonia":
+        scope_text = "This model distinguishes only Normal and Pneumonia chest X-ray images."
+    else:
+        scope_text = "This model distinguishes only Normal and Tuberculosis chest X-ray images."
+    scope_text += " Predictions on images outside this scope may be unreliable."
+    elements.append(Paragraph(scope_text, normal_style))
+    elements.append(Spacer(1, 10))
+
+    # --- Performance Metrics ---
+    elements.append(Paragraph("Performance Metrics", section_heading))
+    metrics = combo_data.get("metrics", {})
+    
+    def format_pct(val):
+        if val is None: return "N/A"
+        try:
+            v = float(val)
+            return f"{(v if v > 1.5 else v * 100):.2f}%"
+        except:
+            return str(val)
+            
+    metrics_data = [
+        ['Accuracy', 'Precision', 'Recall', 'F1 Score'],
+        [format_pct(metrics.get('accuracy')),
+         format_pct(metrics.get('precision')),
+         format_pct(metrics.get('recall')),
+         format_pct(metrics.get('f1_score'))]
+    ]
+    
+    metrics_table = Table(metrics_data, colWidths=[40*mm]*4)
+    metrics_table.setStyle(TableStyle([
+        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#ecf0f1')),
+        ('TEXTCOLOR', (0,0), (-1,0), colors.HexColor('#2c3e50')),
+        ('ALIGN', (0,0), (-1,-1), 'CENTER'),
+        ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0,0), (-1,0), 10),
+        ('BOTTOMPADDING', (0,0), (-1,0), 8),
+        ('TOPPADDING', (0,0), (-1,-1), 6),
+        ('BOTTOMPADDING', (0,1), (-1,-1), 6),
+        ('GRID', (0,0), (-1,-1), 1, colors.HexColor('#bdc3c7')),
+    ]))
+    elements.append(metrics_table)
+    elements.append(Spacer(1, 15))
+
+    # --- Classification Report ---
+    elements.append(Paragraph("Classification Report", section_heading))
+    
+    report_data = [['Class', 'Precision', 'Recall', 'F1 Score', 'Support']]
+    for row in combo_data.get("classification_report", []):
+        if row["label"] == "accuracy": continue
+        report_data.append([
+            row["label"],
+            format_pct(row["precision"]),
+            format_pct(row["recall"]),
+            format_pct(row["f1_score"]),
+            str(row.get("support", ""))
+        ])
+        
+    report_table = Table(report_data, colWidths=[60*mm, 30*mm, 30*mm, 30*mm, 30*mm])
+    report_table.setStyle(TableStyle([
+        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#34495e')),
+        ('TEXTCOLOR', (0,0), (-1,0), colors.whitesmoke),
+        ('ALIGN', (0,0), (0,-1), 'LEFT'),
+        ('ALIGN', (1,0), (-1,-1), 'CENTER'),
+        ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0,0), (-1,0), 10),
+        ('BOTTOMPADDING', (0,0), (-1,0), 8),
+        ('TOPPADDING', (0,0), (-1,-1), 6),
+        ('BOTTOMPADDING', (0,1), (-1,-1), 6),
+        ('GRID', (0,0), (-1,-1), 1, colors.HexColor('#bdc3c7')),
+        ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.HexColor('#f9f9f9')]),
+    ]))
+    elements.append(report_table)
+    elements.append(Spacer(1, 15))
+
+    # --- Research Interpretation ---
+    elements.append(Paragraph("Research Interpretation", section_heading))
+    interp_text = (
+        "Confidence scores represent the model's internal probability estimates and should not be "
+        "interpreted as diagnostic certainty. The uploaded image may differ from the data distribution "
+        "used during model training. These predictions are intended solely for research and educational purposes."
+    )
+    elements.append(Paragraph(interp_text, normal_style))
+
+    # --- Footer Callback ---
+    def add_footer(canvas, doc):
+        canvas.saveState()
+        canvas.setFont('Helvetica', 9)
+        canvas.setFillGray(0.5)
+        # Left side
+        canvas.drawString(15*mm, 15*mm, "Generated by Pulmonary Disease Research Platform | For research and educational purposes only.")
+        # Right side
+        page_num = canvas.getPageNumber()
+        canvas.drawRightString(A4[0] - 15*mm, 15*mm, f"Page {page_num}")
+        canvas.restoreState()
+
+    # Build the PDF
+    doc.build(elements, onFirstPage=add_footer, onLaterPages=add_footer)
+    
     buf.seek(0)
     return send_file(buf, as_attachment=True, download_name="prediction_report.pdf",
                       mimetype="application/pdf")
@@ -694,6 +928,4 @@ def api_download_report():
 # 8. RUN
 # ----------------------------------------------------------------
 if __name__ == "__main__":
-    # debug=True auto-reloads the server while you edit code locally.
-    # Turn this OFF (debug=False) before deploying online.
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=7860, debug=False)
